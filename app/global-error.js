@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Outfit, Playfair_Display } from "next/font/google";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import { AlertOctagon, RotateCcw } from "lucide-react";
 import "./globals.css";
 

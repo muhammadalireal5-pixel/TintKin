@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 export default function DashboardError({ error, reset }) {

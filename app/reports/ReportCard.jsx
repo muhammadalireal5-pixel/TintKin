@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import { Download, Share2, Clock, Sparkles, TrendingUp, TrendingDown, Minus, Loader2, Image as ImageIcon, Copy, MessageCircle, FileText } from "lucide-react";
 import AnimatedModal from "@/app/components/AnimatedModal";
 import { useToast } from "@/app/components/ToastProvider";

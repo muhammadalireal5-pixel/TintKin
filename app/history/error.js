@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import { AlertCircle, RotateCcw } from "lucide-react";
 
 export default function HistoryError({ error, reset }) {

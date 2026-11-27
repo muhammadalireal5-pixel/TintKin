@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import { AlertCircle, RotateCcw } from "lucide-react";
 
 export class ComponentErrorFallback extends React.Component {

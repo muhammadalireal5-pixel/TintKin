@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Bell, Camera, Settings } from "lucide-react";
 import { useAuthContext } from "../context/AuthContext";
 import { SettingsContext } from "../context/SettingsContext";
@@ -14,11 +14,13 @@ import UserAvatar from "./UserAvatar";
 import Wordmark from "./ui/Wordmark";
 import ThemeToggle from "./ThemeToggle";
 import PageTransition from "./PageTransition";
-import Companion from "./companion/Companion";
-import FeedbackModal from "./companion/FeedbackModal";
-import KinChat from "./companion/KinChat";
 import CookieSettingsButton from "./CookieSettingsButton";
 // 50 KB of settings UI that most visits never open: fetched on first open only.
+// Kin, its sheets and its animation load right after the page is interactive,
+// not as part of the first bundle. The page never waits on them.
+const Companion = dynamic(() => import("./companion/Companion"), { ssr: false });
+const FeedbackModal = dynamic(() => import("./companion/FeedbackModal"), { ssr: false });
+const KinChat = dynamic(() => import("./companion/KinChat"), { ssr: false });
 const SettingsModal = dynamic(() => import("./SettingsModal"), { ssr: false });
 import { TAB_ITEMS, SIDEBAR_GROUPS, isActivePath } from "./nav-items";
 

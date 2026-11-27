@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import { getWeeklyHistory } from "@/app/lib/actions";
 import Link from "next/link";
 import { ChevronLeft, RefreshCw } from "lucide-react";

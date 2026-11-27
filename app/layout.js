@@ -4,6 +4,7 @@ import { Outfit, Playfair_Display } from "next/font/google";
 import { headers, cookies } from "next/headers";
 import { ToastProvider } from "./components/ToastProvider";
 import AppShell from "./components/AppShell";
+import MotionProvider from "./components/MotionProvider";
 import CookieConsent from "./components/CookieConsent";
 import "./globals.css";
 
@@ -136,7 +137,9 @@ export default async function RootLayout({ children }) {
         <PwaProvider>
         <AuthProvider>
           <ToastProvider>
-            <AppShell initialAuthed={initialAuthed}>{children}</AppShell>
+            <MotionProvider>
+              <AppShell initialAuthed={initialAuthed}>{children}</AppShell>
+            </MotionProvider>
             <CookieConsent />
 
             <script

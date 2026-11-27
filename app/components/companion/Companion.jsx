@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { X, Camera, Sparkles, FileText, FlaskConical, ShoppingBag, Crown, Lightbulb, MessageSquareHeart, MessageCircle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { useAuthContext } from "@/app/context/AuthContext";
 import { getCompanionState } from "@/app/lib/actions";
 import { useReportStatus } from "@/app/components/reportStatus";

@@ -15,7 +15,7 @@ import { presentScore, presentDelta } from "@/lib/whatif/reliability";
 import { reliabilityNote } from "@/lib/whatif/labels";
 import { Check, FlaskConical, Scale, Star, Settings, Calendar, Sparkles, ArrowLeft, ArrowRight, Plus, Lock, X } from "lucide-react";
 import { ComponentErrorFallback } from "@/app/components/ComponentErrorFallback";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 
 const DEFAULT_PRODUCTS = [
   {

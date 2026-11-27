@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 
 // Route-change fade/slide. Navigation chrome lives in AppShell.
 export default function PageTransition({ children }) {

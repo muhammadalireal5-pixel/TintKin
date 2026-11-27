@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore, Fragment } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useDragControls, useReducedMotion } from "framer-motion";
 
 const emptySubscribe = () => () => {};
 function useMounted() {

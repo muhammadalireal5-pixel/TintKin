@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@/lib/utils/monitoring-client";
 import Link from "next/link";
 import { getLeaderboard } from "@/app/lib/actions";
 import { useSettings } from "@/app/context/SettingsContext";

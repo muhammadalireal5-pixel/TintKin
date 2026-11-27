@@ -7,7 +7,7 @@ import FirstWeekChecklist from "./FirstWeekChecklist";
 import AnnouncementModal from "./AnnouncementModal";
 import PlanLengthModal from "./PlanLengthModal";
 import { CURRENT_ANNOUNCEMENT, shouldShowAnnouncement } from "@/lib/constants/announcements";
-import { RadarChartClient } from "./LazyCharts";
+import RadarChartClient from "./RadarChartClient";
 import { ComponentErrorFallback } from "@/app/components/ComponentErrorFallback";
 import LocationPrompt from "./LocationPrompt";
 import EmailVerificationBanner from "./EmailVerificationBanner";

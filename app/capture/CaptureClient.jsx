@@ -2,8 +2,8 @@
 
 import { useRef, useState, useEffect, useReducer } from "react";
 import { useRouter } from "next/navigation";
-import * as Sentry from "@sentry/nextjs";
-import { motion, AnimatePresence } from "framer-motion";
+import * as Sentry from "@/lib/utils/monitoring-client";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { analyzeAndSaveSelfie, getUsageQuotas, acceptScanConsent } from "@/app/lib/actions";
 import { uploadSelfie } from "@/app/lib/direct-upload";
 import ScanConsentModal from "@/app/components/ScanConsentModal";
