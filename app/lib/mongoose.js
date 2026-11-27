@@ -134,11 +134,31 @@ const UserSchema = new mongoose.Schema({
             routineTime: String,
             // Months the person wants to work on their skin (1-12); unset on accounts that were never asked.
             planMonths: Number,
+            // The one concern the person calls their biggest challenge (a CONCERN_KEYS key).
+            primaryChallenge: String,
+            // Age picked on the wheel (18-120). birthDate stays the source for the 18+ check.
+            ageYears: Number,
             refreshedAt: Date,
         }, { _id: false }),
         default: undefined,
     },
     onboardingComplete: { type: Boolean, default: false },
+    // Which onboarding the answers came from (lib/constants/profile.js PROFILE_VERSIONS).
+    // Missing or 1 means the original questionnaire; those users keep working as-is
+    // and are only nudged to update, never forced.
+    profileVersion: { type: Number, default: 1 },
+    // Routine size the person picked (lib/constants/plan.js PLAN_TIERS).
+    planTier: { type: String, enum: ['basic', 'medium', 'advanced'], default: 'medium' },
+    // Ingredient classes the person saved as liked (keys of INGREDIENT_CLASSES).
+    likedIngredients: { type: [String], default: [] },
+    // Referral: the code this person shares, who referred them (set once), and
+    // how many friends have earned them a reward (lib/referral.js).
+    referralCode: {
+      type: String,
+      index: { unique: true, partialFilterExpression: { referralCode: { $type: "string" } } },
+    },
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    referralCount: { type: Number, default: 0 },
     // Ids of one-time "what's new" announcements already dismissed (lib/constants/announcements.js).
     seenAnnouncements: [String],
     // Kin walkthroughs the person has finished or declined ('today', 'scan'), so
@@ -147,10 +167,12 @@ const UserSchema = new mongoose.Schema({
     recommendationsLockedUntil: { type: Date, default: null },
     workoutLockedUntil: { type: Date, default: null },
     isSubscribed: { type: Boolean, default: false },
+    // Explicit subscription lifecycle (lib/billing/subscription.js). Accounts from before
+    // this field exist have it unset; subscriptionStatusOf() derives it for them.
+    subscriptionStatus: { type: String, enum: ['none', 'active', 'cancelling', 'ended'] },
+    lastBillingEventAt: { type: Date, default: null },
     subscribedAt: { type: Date, default: null },
-    tier: { type: String, enum: ['free', 'standard', 'premium', 'pending'], default: 'free' },
-    requestedTier: { type: String, enum: ['standard', 'premium', 'pending', 'free'] },
-    upgradeRequestedAt: { type: Date },
+    tier: { type: String, enum: ['free', 'standard', 'premium'], default: 'free' },
     scanCount: { type: Number, default: 0 },
     simulationsUsed: { type: Number, default: 0 },
     currentPeriodStart: { type: Date, default: Date.now },
@@ -177,6 +199,10 @@ const UserSchema = new mongoose.Schema({
     scanUsage: {
       dayKey: { type: String, default: null },
       dayCount: { type: Number, default: 0 },
+      monthKey: { type: String, default: null },
+      monthCount: { type: Number, default: 0 },
+    },
+    kinUsage: {
       monthKey: { type: String, default: null },
       monthCount: { type: Number, default: 0 },
     },
@@ -447,9 +473,25 @@ const ProductCheckSchema = new mongoose.Schema({
     source: { type: String, enum: ['paste', 'photo'], default: 'paste' },
     ingredients: [{ type: String, maxlength: 80 }],
     report: { type: mongoose.Schema.Types.Mixed },
+    onShelf: { type: Boolean, default: false },
+    shelfNote: { type: String, maxlength: 200 },
+    shelvedAt: { type: Date },
     createdAt: { type: Date, default: Date.now },
 }, { strict: true });
 ProductCheckSchema.index({ userId: 1, createdAt: -1 });
+ProductCheckSchema.index({ userId: 1, onShelf: 1 });
+
+// One private note per person per local day. The text is encrypted at rest like
+// the other health answers; read through a document with toObject({ getters: true }).
+const JournalEntrySchema = new mongoose.Schema({
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    dayKey: { type: String, required: true },
+    text: { type: String, default: '', set: encryptField, get: decryptField },
+    feeling: { type: String, enum: ['glowing', 'calm', 'dry', 'oily', 'irritated', 'breakout', null], default: null },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
+}, { strict: true });
+JournalEntrySchema.index({ userId: 1, dayKey: 1 }, { unique: true });
 
 export const User = mongoose.models.User || mongoose.model('User', UserSchema);
 export const Selfie = mongoose.models.Selfie || mongoose.model('Selfie', SelfieSchema);
@@ -458,6 +500,7 @@ export const Simulation = mongoose.models.Simulation || mongoose.model('Simulati
 export const RoutineLog = mongoose.models.RoutineLog || mongoose.model('RoutineLog', RoutineLogSchema);
 export const Report = mongoose.models.Report || mongoose.model('Report', ReportSchema);
 export const Plan = mongoose.models.Plan || mongoose.model('Plan', PlanSchema);
+export const JournalEntry = mongoose.models.JournalEntry || mongoose.model('JournalEntry', JournalEntrySchema);
 export const ProductCheck = mongoose.models.ProductCheck || mongoose.model('ProductCheck', ProductCheckSchema);
 
 /**

@@ -5,8 +5,9 @@ import * as Sentry from "@sentry/nextjs";
 import { zipSync, strToU8 } from "fflate";
 import { Resend } from "resend";
 import { getAuthenticatedUser } from "@/app/lib/auth-server";
-import { connectDb, User, Selfie, Lifestyle, Simulation, RoutineLog, Feedback, ProductCheck } from "./mongoose";
+import { connectDb, User, Selfie, Lifestyle, Simulation, RoutineLog, Feedback, ProductCheck, Plan, Report, JournalEntry } from "./mongoose";
 import { signCloudinaryUrl } from "@/lib/utils/cloudinary";
+import { decryptField } from "@/lib/utils/field-crypto";
 import { checkRateLimit, RATE_LIMIT_CONFIGS } from "./rate-limit";
 
 let resendClient = null;
@@ -46,7 +47,7 @@ export async function exportUserData() {
   }
 
   try {
-    const [selfies, lifestyles, simulations, routineLogs, feedback, productChecks] = await Promise.all([
+    const [selfies, lifestyles, simulations, routineLogs, feedback, productChecks, journalDocs, plans, reports] = await Promise.all([
       Selfie.find({ userId }).select("-__v").sort({ takenAt: -1 }).lean(),
       Lifestyle.find({ userId }).select("-__v").sort({ date: -1 }).lean(),
       Simulation.find({ userId }).select("-__v").sort({ createdAt: -1 }).lean(),
@@ -54,6 +55,10 @@ export async function exportUserData() {
       // Only what the user wrote; the owner's private triage fields stay out.
       Feedback.find({ userId }).select("type rating message page createdAt").sort({ createdAt: -1 }).lean(),
       ProductCheck.find({ userId }).select("-__v").sort({ createdAt: -1 }).lean(),
+      // Not lean: the note text is encrypted at rest and decrypts through the getter.
+      JournalEntry.find({ userId }).sort({ dayKey: -1 }),
+      Plan.find({ userId }).select("-__v").sort({ createdAt: -1 }).lean(),
+      Report.find({ userId }).select("-__v").sort({ createdAt: -1 }).lean(),
     ]);
 
     const exportManifest = {
@@ -78,7 +83,23 @@ export async function exportUserData() {
           lastUploadDate: user.lastUploadDate,
         },
         photoPrivacy: user.photoPrivacy,
+        // Read lean, so the encrypted health answers are decrypted by hand.
+        skinProfile: user.skinProfile
+          ? { ...user.skinProfile, sensitivity: decryptField(user.skinProfile.sensitivity), pregnancy: decryptField(user.skinProfile.pregnancy) }
+          : null,
+        profileVersion: user.profileVersion,
+        planTier: user.planTier,
+        likedIngredients: user.likedIngredients,
+        referralCode: user.referralCode,
+        referralCount: user.referralCount,
+        referredBy: user.referredBy ? String(user.referredBy) : null,
       },
+      journal: journalDocs.map((d) => {
+        const e = d.toObject({ getters: true });
+        return { dayKey: e.dayKey, feeling: e.feeling, text: e.text, createdAt: e.createdAt, updatedAt: e.updatedAt };
+      }),
+      plans,
+      reports,
       selfies: selfies.map((s) => ({
         id: s._id.toString(),
         takenAt: s.takenAt,

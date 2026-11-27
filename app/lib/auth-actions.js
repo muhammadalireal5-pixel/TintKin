@@ -37,9 +37,9 @@ export async function registerUser({ email, password, name } = {}) {
     return { success: false, error: "Please enter a valid email address." };
   }
 
-  // NIST 800-63B compliant: minimum 12 characters, no composition rules
-  if (password.length < 12) {
-    return { success: false, error: "Password must be at least 12 characters long." };
+  // NIST 800-63B compliant: minimum 8 characters, no composition rules
+  if (password.length < 8) {
+    return { success: false, error: "Password must be at least 8 characters long." };
   }
   // bcrypt silently ignores bytes past 72, so longer passwords would be truncated.
   if (Buffer.byteLength(password, "utf8") > 72) {

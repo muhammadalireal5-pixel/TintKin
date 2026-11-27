@@ -12,9 +12,13 @@
  */
 
 export const ACHIEVEMENTS = [
+  { id: "plan_started", title: "Plan started", subtitle: "Day one done", description: "Got your plan, or ticked off your first routine step.", group: "Start", iconName: "Rocket" },
   { id: "first_glow", title: "First scan", subtitle: "Your starting point", description: "Took your first skin scan.", group: "Start", iconName: "Sparkles" },
+  { id: "kin_asked", title: "Asked Kin", subtitle: "Say hello", description: "Asked Kin your first question.", group: "Start", iconName: "MessageCircle" },
   { id: "three_days", title: "Three days in", subtitle: "A habit is forming", description: "Showed up for your skin on 3 different days.", group: "Rhythm", iconName: "Sprout" },
+  { id: "first_checkin", title: "First check-in", subtitle: "Your plan, checked", description: "Completed your first plan check-in.", group: "Journey", iconName: "ClipboardCheck" },
   { id: "week_radiance", title: "A week of care", subtitle: "7-day streak", description: "Kept a 7-day care streak, by scanning or ticking off your routine.", group: "Rhythm", iconName: "Flame", reward: "A free What-If simulation" },
+  { id: "fourteen_days", title: "Two weeks of care", subtitle: "14-day streak", description: "Kept a 14-day care streak.", group: "Rhythm", iconName: "Flame" },
   { id: "routine_master", title: "Full routine day", subtitle: "Morning and evening", description: "Finished every morning and evening step in a single day.", group: "Routine", iconName: "CheckCircle2" },
   { id: "routine_week", title: "First routine week", subtitle: "7 days of routine", description: "Ticked off routine steps on 7 different days.", group: "Routine", iconName: "CalendarCheck" },
   { id: "future_gazer", title: "What-If explorer", subtitle: "Peeked at the future", description: "Ran a What-If simulation.", group: "Explore", iconName: "Clock" },
@@ -35,6 +39,22 @@ export const MILESTONE_REWARDS = {
 export const IMPROVEMENT_POINTS = 3;
 
 /**
+ * The closest locked milestone, for a "next up" nudge: the one with the most
+ * progress, ties broken by list order. Null when everything is unlocked.
+ * @param {Array<{isUnlocked: boolean, percent?: number}>} evaluated
+ */
+export function pickNextBadge(evaluated = []) {
+  let best = null;
+  for (const a of evaluated) {
+    if (a.isUnlocked) continue;
+    if (!best || (a.percent || 0) > (best.percent || 0)) best = a;
+  }
+  if (!best) return null;
+  const { id, title, description, progress, percent, iconName } = best;
+  return { id, title, description, progress, percent: percent || 0, iconName };
+}
+
+/**
  * Evaluates which milestones a user has reached.
  * Handles both ID-based badges and legacy string badges for backward compatibility.
  */
@@ -49,6 +69,8 @@ export function evaluateUserAchievements({
   reportCount = 0,
   baselineScores = [],
   recentScores = [],
+  hasPlan = false,
+  checkInsDone = 0,
 }) {
   const existingBadges = Array.isArray(user.badges) ? user.badges : [];
   const bestStreak = Math.max(user.currentStreak || 0, user.longestStreak || 0);
@@ -86,6 +108,29 @@ export function evaluateUserAchievements({
         if (scanCount >= 1) isUnlocked = true;
         progress = isUnlocked ? "Done" : "0/1 scan";
         percent = isUnlocked ? 100 : 0;
+        break;
+
+      case "plan_started":
+        if (hasPlan || routineDays > 0) isUnlocked = true;
+        progress = isUnlocked ? "Done" : "Tick your first step";
+        percent = isUnlocked ? 100 : 0;
+        break;
+
+      case "kin_asked":
+        // Only ever granted by the Kin chat ($addToSet of this id on User.badges).
+        progress = isUnlocked ? "Done" : "Ask Kin a question";
+        break;
+
+      case "first_checkin":
+        if (checkInsDone > 0) isUnlocked = true;
+        progress = isUnlocked ? "Done" : "Do a plan check-in";
+        percent = isUnlocked ? 100 : 0;
+        break;
+
+      case "fourteen_days":
+        if (bestStreak >= 14) isUnlocked = true;
+        progress = `${Math.min(14, bestStreak)}/14 days`;
+        percent = Math.min(100, Math.round((bestStreak / 14) * 100));
         break;
 
       case "three_days":

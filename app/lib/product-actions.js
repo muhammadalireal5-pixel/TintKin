@@ -8,9 +8,12 @@ import { checkRateLimit } from "./rate-limit";
 import { findActivePlan } from "./plan";
 import { readIngredientLabel } from "./qwen";
 import { parseIngredients, checkProduct } from "@/lib/plan/product-check";
+import { auditShelf, gateAudit, activeClasses, shelfBadge, SHELF_MAX } from "@/lib/plan/shelf";
+import { suggestIngredients, isLikeable, LIKED_MAX } from "@/lib/plan/ingredients";
 import { toPlainUser } from "@/lib/plan/engine";
-import { getTierProductCheckLimit } from "@/lib/constants/quotas";
+import { getTierProductCheckLimit, getTierShelfAuditDetail } from "@/lib/constants/quotas";
 import { effectiveTier } from "./feature-flags";
+import { ONBOARDING_PATH } from "@/lib/journey";
 import { getLocalMonthStart, normalizeTimezone } from "@/lib/utils/date";
 
 const MAX_IMAGE_CHARS = 3_000_000;
@@ -22,7 +25,7 @@ async function getUser() {
   if (!decoded) redirect("/sign-in");
   const user = await findSessionUser(decoded);
   if (!user) redirect(SESSION_EXPIRED_PATH);
-  if (!user.onboardingComplete) redirect("/onboarding");
+  if (!user.onboardingComplete) redirect(ONBOARDING_PATH);
   return user;
 }
 
@@ -41,7 +44,113 @@ const view = (doc) => ({
   ingredientCount: doc.ingredients?.length ?? 0,
   report: doc.report,
   createdAt: new Date(doc.createdAt).toISOString(),
+  onShelf: Boolean(doc.onShelf),
+  shelfNote: doc.shelfNote || "",
 });
+
+const EMPTY_AUDIT = { status: "clear", findings: [], headline: "", locked: 0 };
+
+/**
+ * Shelf items are re-checked against the person's current profile and plan, so a
+ * product saved before they changed their answers (or before a new ingredient was
+ * recognised) is audited on what is true now, not on the old saved report.
+ */
+async function shelfPayload(user) {
+  const rows = await ProductCheck.find({ userId: user._id, onShelf: true }).sort({ shelvedAt: -1 }).limit(SHELF_MAX).lean();
+  const plain = toPlainUser(user);
+  const plan = rows.length ? await findActivePlan(user._id) : null;
+  const fresh = rows.map((row) => ({
+    row,
+    report: row.ingredients?.length ? checkProduct(row.ingredients, plain, plan?.steps ?? []) : row.report,
+  }));
+  const audit = gateAudit(
+    auditShelf(fresh.map(({ row, report }) => ({
+      name: row.name,
+      classes: activeClasses(report),
+      verdict: report?.verdict,
+      fit: report?.fit,
+      flagMsg: report?.flags?.[0]?.msg,
+    }))),
+    getTierShelfAuditDetail(effectiveTier(user)),
+  );
+  return { shelf: fresh.map(({ row, report }) => ({ ...view({ ...row, report }), badge: shelfBadge(report?.verdict) })), audit };
+}
+
+export async function getShelf() {
+  try {
+    const user = await getUser();
+    return { success: true, ...(await shelfPayload(user)) };
+  } catch (err) {
+    if (err?.digest?.startsWith?.("NEXT_REDIRECT")) throw err;
+    Sentry.captureException(err, { tags: { scope: "shelf-list" } });
+    return { success: false, shelf: [], audit: EMPTY_AUDIT };
+  }
+}
+
+/** Ingredients worth looking for (never products), plus the ones the person already liked. */
+export async function getIngredientInsights() {
+  try {
+    const user = await getUser();
+    const liked = (user.likedIngredients ?? []).filter(isLikeable);
+    return { success: true, suggestions: suggestIngredients(toPlainUser(user)), liked };
+  } catch (err) {
+    if (err?.digest?.startsWith?.("NEXT_REDIRECT")) throw err;
+    Sentry.captureException(err, { tags: { scope: "ingredient-insights" } });
+    return { success: false, suggestions: [], liked: [] };
+  }
+}
+
+export async function toggleLikedIngredientAction({ cls, on } = {}) {
+  try {
+    const user = await getUser();
+    if (!isLikeable(cls) || typeof on !== "boolean") return { success: false, error: "Unknown ingredient." };
+    const rate = await checkRateLimit(user._id.toString(), "liked_ingredient", 30, 60000);
+    if (!rate.allowed) return { success: false, error: `Slow down a little. Try again in ${rate.retryAfter}s.` };
+    const current = (user.likedIngredients ?? []).filter(isLikeable);
+    if (on && !current.includes(cls) && current.length >= LIKED_MAX) return { success: false, error: "You have saved the most ingredients you can." };
+    const updated = await User.findByIdAndUpdate(
+      user._id,
+      on ? { $addToSet: { likedIngredients: cls } } : { $pull: { likedIngredients: cls } },
+      { new: true },
+    ).lean();
+    return { success: true, liked: (updated?.likedIngredients ?? []).filter(isLikeable) };
+  } catch (err) {
+    if (err?.digest?.startsWith?.("NEXT_REDIRECT")) throw err;
+    Sentry.captureException(err, { tags: { scope: "liked-ingredient" } });
+    return { success: false, error: "Something went wrong. Please try again." };
+  }
+}
+
+async function setShelf(id, on, note) {
+  try {
+    const user = await getUser();
+    if (typeof id !== "string" || !/^[a-f\d]{24}$/i.test(id)) return { success: false, error: "Product not found." };
+    const rate = await checkRateLimit(user._id.toString(), "shelf_edit", 30, 60000);
+    if (!rate.allowed) return { success: false, error: `Slow down a little. Try again in ${rate.retryAfter}s.` };
+    if (on) {
+      const count = await ProductCheck.countDocuments({ userId: user._id, onShelf: true });
+      if (count >= SHELF_MAX) return { success: false, error: `Your shelf is full (${SHELF_MAX}). Remove something first.` };
+    }
+    const set = on
+      ? { onShelf: true, shelvedAt: new Date(), ...(typeof note === "string" ? { shelfNote: note.trim().slice(0, 200) } : {}) }
+      : { onShelf: false };
+    const doc = await ProductCheck.findOneAndUpdate({ _id: id, userId: user._id }, { $set: set }, { new: true }).lean();
+    if (!doc) return { success: false, error: "Product not found." };
+    return { success: true, ...(await shelfPayload(user)), check: view(doc) };
+  } catch (err) {
+    if (err?.digest?.startsWith?.("NEXT_REDIRECT")) throw err;
+    Sentry.captureException(err, { tags: { scope: "shelf-edit" } });
+    return { success: false, error: "Something went wrong updating your shelf. Please try again." };
+  }
+}
+
+export async function addToShelfAction({ id, note = "" } = {}) {
+  return setShelf(id, true, note);
+}
+
+export async function removeFromShelfAction({ id } = {}) {
+  return setShelf(id, false);
+}
 
 export async function getProductChecks() {
   try {

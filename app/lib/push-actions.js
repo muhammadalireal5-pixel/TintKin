@@ -72,18 +72,6 @@ export async function unsubscribeFromPush(endpoint) {
   }
 }
 
-export async function getPushSubscriptionStatus(endpoint) {
-  if (!endpoint || typeof endpoint !== "string") return { subscribed: false };
-  try {
-    const decoded = await getAuthenticatedUser();
-    await connectDb();
-    const sub = await PushSubscription.findOne({ endpoint, userId: decoded.uid }).select("_id");
-    return { subscribed: Boolean(sub) };
-  } catch {
-    return { subscribed: false };
-  }
-}
-
 // Sends a one-off test notification to every device the signed-in user has
 // subscribed on. Not wired into any product flow — a manual "it works" check
 // for the Settings toggle.

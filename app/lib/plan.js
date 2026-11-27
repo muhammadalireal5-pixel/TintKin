@@ -13,6 +13,7 @@ import { buildMonthReview, applyProposals, carryOverSteps } from "@/lib/plan/rev
 import { sanitizeDraft, sanitizeAdjustment, buildPlan } from "@/lib/plan/build";
 import { classifyProfile, buildDraft, buildFocus, gentleAlternative, filterSafeSteps, filterNotDenied, safetyBrief, toPlainUser } from "@/lib/plan/engine";
 import { endUnsafeSteps, mergePlanWithProfile } from "@/lib/plan/rebuild";
+import { usableScanFilter } from "@/lib/utils/scan-filters";
 import { getPlanDay, getStepsForDay, isPlanExpired, applyScanToPlan, applyAdjustment, applySelfCheckIn, applyRatingsToCheckIn, cleanRatings } from "@/lib/plan/state";
 
 const DUPLICATE_KEY = 11000;
@@ -127,7 +128,7 @@ export async function getTodayRoutineKeys(userId, timezone, now = new Date(), { 
 }
 
 async function latestAnalyzedSelfie(userId) {
-  return Selfie.findOne({ userId, isAnalyzed: true, overallScore: { $ne: null }, "quality.level": { $ne: "low" } })
+  return Selfie.findOne(usableScanFilter({ userId }))
     .sort({ takenAt: -1 })
     .select("scores overallScore skinAge takenAt")
     .lean();

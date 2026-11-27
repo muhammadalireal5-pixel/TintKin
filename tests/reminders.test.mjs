@@ -39,3 +39,13 @@ test("lapsed users are not nagged and wording is stable per seed", () => {
   assert.equal(pickReminder({ ...base, slot: "am", daysSinceActive: 30 }), null);
   assert.equal(pickReminder({ ...base, slot: "am" }).body, pickReminder({ ...base, slot: "am" }).body);
 });
+
+test("evening warns when a streak of 3+ is at risk", () => {
+  const r = pickReminder({ ...base, slot: "pm", streak: 5 });
+  assert.match(r.body, /5 days/);
+  assert.match(r.body, /streak/i);
+  assert.equal(r.url, "/routine");
+  // Short streaks get the generic nudge; active people are not warned.
+  assert.doesNotMatch(pickReminder({ ...base, slot: "pm", streak: 2 }).body, /streak is at risk/);
+  assert.doesNotMatch(pickReminder({ ...base, slot: "pm", streak: 5, stepsDone: 2 }).body, /at risk|slip away|saves your streak/);
+});

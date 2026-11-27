@@ -2,7 +2,7 @@
 
 import "server-only";
 import { getAuthenticatedUser } from "@/app/lib/auth-server";
-import { connectDb, User, Selfie, Lifestyle, Simulation, RoutineLog, Report, RateLimit, Feedback, Plan, ProductCheck } from "./mongoose";
+import { connectDb, User, Selfie, Lifestyle, Simulation, RoutineLog, Report, RateLimit, Feedback, Plan, ProductCheck, JournalEntry } from "./mongoose";
 import { deleteCloudinaryAsset } from "@/lib/utils/cloudinary";
 
 /**
@@ -59,8 +59,11 @@ export async function deleteUserAccount() {
       Report.deleteMany({ userId }),
       Plan.deleteMany({ userId }),
       ProductCheck.deleteMany({ userId }),
+      JournalEntry.deleteMany({ userId }),
       Feedback.deleteMany({ userId }),
       RateLimit.deleteMany({ identifier: String(userId) }),
+      // Friends who used this person's code keep their reward; only the dangling link goes.
+      User.updateMany({ referredBy: userId }, { $set: { referredBy: null } }),
       User.findByIdAndDelete(userId),
     ]);
 

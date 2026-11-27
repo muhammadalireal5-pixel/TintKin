@@ -13,7 +13,7 @@ import { loadWhatIfInputs, describeInputs, previewWhatIfInputs } from "./whatif-
 import { assessReliability } from "@/lib/whatif/reliability";
 import { IMPACT_KEYS } from "@/lib/whatif/lifestyle";
 import { generatePersonalizedAdvice, analyzeProductIngredients } from "./qwen";
-import { evaluateUserAchievements, MILESTONE_REWARDS } from "./achievements";
+import { evaluateUserAchievements, pickNextBadge, MILESTONE_REWARDS } from "./achievements";
 import { advanceStreak, displayStreak, summarizeActivity } from "@/lib/utils/streak";
 import {
   isOwnedUserUpload,
@@ -56,6 +56,7 @@ import { DENIAL_REASONS, getTierScanLimits, getTierSimLimit } from "@/lib/consta
 import { findPendingReport, buildCheckInReport } from "@/lib/plan/report";
 import { loadReportInputs, getUserReportStatus, notifyReportReadyIfDue } from "./report-notify";
 import { sealSkinProfile } from "@/lib/utils/field-crypto";
+import { countryFields } from "@/lib/utils/country";
 import { sendReportReadyEmail } from "./email";
 import { ALLOWED_PHOTO_PRIVACY } from "@/lib/constants/privacy";
 import {
@@ -70,6 +71,8 @@ import {
 } from "@/lib/utils/date";
 import { resolvePeriod } from "@/lib/utils/quota-period";
 import crypto from "crypto";
+import { manualTierFields } from "@/lib/billing/subscription";
+import { ONBOARDING_PATH } from "@/lib/journey";
 import mongoose from "mongoose";
 import { EMAIL_VERIFICATION_ENABLED, ALL_PREMIUM, effectiveTier } from "./feature-flags";
 
@@ -357,7 +360,7 @@ async function getDbUser({ cached = false } = {}) {
   if (!user) redirect(SESSION_EXPIRED_PATH);
 
   if (!user.onboardingComplete) {
-    redirect("/onboarding");
+    redirect(ONBOARDING_PATH);
   }
   return user;
 }
@@ -384,7 +387,7 @@ async function getDbUserOrStatus() {
   const user = await findSessionUser(decoded);
   if (!user) return { redirectTo: SESSION_EXPIRED_PATH };
 
-  if (!user.onboardingComplete) return { redirectTo: "/onboarding" };
+  if (!user.onboardingComplete) return { redirectTo: ONBOARDING_PATH };
 
   return { user };
 }
@@ -913,6 +916,8 @@ export async function getLatestData(timezone = null, options = {}) {
     activityScans,
     activityLogs,
     reportCount,
+    planRoutine,
+    userPlans,
   ] = await Promise.all([
     Selfie.findOne({ userId: user._id }).sort({ takenAt: -1 }),
     Selfie.findOne({ userId: user._id, isAnalyzed: true }).sort({ takenAt: -1 }),
@@ -960,6 +965,11 @@ export async function getLatestData(timezone = null, options = {}) {
       .select("date amCompleted pmCompleted mirror")
       .lean(),
     Report.countDocuments({ userId: user._id }),
+    // With a plan, "today's routine" is the plan's steps for today (keyed by step
+    // id); without one it is the latest scan's routine (keyed by its text).
+    // Fetched alongside the rest rather than after it: no dependency on them.
+    getTodayRoutineKeys(user._id, timezone, now, { cached: true }),
+    Plan.find({ userId: user._id }).select("checkIns.status").limit(5).lean().catch(() => []),
   ]);
 
   const allSelfies = selfieRows.reverse();
@@ -997,9 +1007,6 @@ export async function getLatestData(timezone = null, options = {}) {
     };
   }
 
-  // With a plan, "today's routine" is the plan's steps for today (keyed by step
-  // id); without one it is the latest scan's routine (keyed by its text).
-  const planRoutine = await getTodayRoutineKeys(user._id, timezone, now, { cached: true });
   const todayRoutine = {
     am: planRoutine ? planRoutine.am : latestAnalyzedSelfie?.amRoutine || [],
     pm: planRoutine ? planRoutine.pm : latestAnalyzedSelfie?.pmRoutine || [],
@@ -1039,6 +1046,8 @@ export async function getLatestData(timezone = null, options = {}) {
   const analyzedScores = (rows) => rows.filter(s => s.isAnalyzed !== false && typeof s.overallScore === "number").map(s => s.overallScore);
 
   const { evaluatedAchievements, unlockedCount, totalCount, newlyUnlockedIds } = evaluateUserAchievements({
+    hasPlan: userPlans.length > 0,
+    checkInsDone: userPlans.reduce((n, p) => n + (p.checkIns || []).filter((c) => c.status === "done").length, 0),
     user,
     allSelfies,
     simulationCount: simCount,
@@ -1100,7 +1109,7 @@ export async function getLatestData(timezone = null, options = {}) {
     mirror,
     recommendedProducts,
     achievements: evaluatedAchievements,
-    achievementStats: { unlockedCount, totalCount },
+    achievementStats: { unlockedCount, totalCount, next: pickNextBadge(evaluatedAchievements) },
     activity,
     newlyUnlockedTitles: evaluatedAchievements.filter((a) => newlyUnlockedIds.includes(a.id)).map((a) => a.title),
     ...(selfieLimit ? { hasMoreSelfies: totalSelfieCount > allSelfies.length } : {}),
@@ -1503,7 +1512,7 @@ export async function completeOnboarding(data) {
       return { success: false, error: validation.error };
     }
 
-    const { birthDate: parsedDate, sex: normalizedSex, skinType: normalizedSkinType, goals: validGoals, customGoal: cleanCustomGoal, skinProfile } = validation.sanitized;
+    const { birthDate: parsedDate, sex: normalizedSex, skinType: normalizedSkinType, goals: validGoals, customGoal: cleanCustomGoal, skinProfile, countryCode, profileVersion } = validation.sanitized;
     
     const targetUser = await findSessionUser(decoded);
 
@@ -1515,6 +1524,9 @@ export async function completeOnboarding(data) {
       goals: validGoals, 
       customGoal: cleanCustomGoal,
       onboardingComplete: true,
+      // Only the goal-first flow sets these; the original flow leaves them alone.
+      ...(profileVersion ? { profileVersion } : {}),
+      ...(countryCode ? countryFields(countryCode) : {}),
       ...(skinProfile ? { skinProfile: sealSkinProfile({ ...skinProfile, refreshedAt: new Date() }) } : {}),
     };
 
@@ -1822,25 +1834,6 @@ export async function analyzeProductImage(base64Image) {
     return { success: true, product: result };
   } catch {
     return { success: false, error: "Failed to analyze product image" };
-  }
-}
-
-export async function requestUpgrade(tier) {
-  try {
-    const user = await getDbUser();
-    if (!user) return { success: false, error: "Please sign in again to continue." };
-    
-    if (!['standard', 'premium'].includes(tier)) {
-      return { success: false, error: "Invalid tier requested." };
-    }
-    
-    // Record the request. Keep the active tier until an admin approves it.
-    user.requestedTier = tier;
-    user.upgradeRequestedAt = new Date();
-    await user.save();
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: "Failed to request upgrade." };
   }
 }
 
@@ -2233,7 +2226,11 @@ export async function getSkinProfileForEdit() {
         pregnancy: sp.pregnancy || "",
         routineTime: sp.routineTime || "",
         planMonths: sp.planMonths || 0,
+        primaryChallenge: sp.primaryChallenge || "",
+        age: user.birthDate ? calculateAge(user.birthDate) || sp.ageYears || 0 : sp.ageYears || 0,
+        countryCode: user.location?.countryCode || "",
       },
+      profileVersion: user.profileVersion ?? 1,
     };
   } catch {
     return { success: false, error: "We couldn't load your answers. Please try again." };
@@ -2253,10 +2250,17 @@ export async function updateSkinProfile(data) {
     if (!validation.isValid || !validation.sanitized.skinProfile) {
       return { success: false, error: validation.error || "Please check your answers." };
     }
-    const { birthDate, sex, skinType, goals, customGoal, skinProfile } = validation.sanitized;
+    const { birthDate, sex, skinType, goals, customGoal, skinProfile, countryCode, profileVersion } = validation.sanitized;
     // Keep an earlier length choice if this form did not send one.
     const planMonths = skinProfile.planMonths ?? user.skinProfile?.planMonths;
-    const updated = await User.findByIdAndUpdate(user._id, { birthDate, sex, skinType, goals, customGoal, skinProfile: sealSkinProfile({ ...skinProfile, planMonths, refreshedAt: new Date() }), recommendationsLockedUntil: null }, { new: true });
+    // Same for the optional goal-first answers.
+    const primaryChallenge = skinProfile.primaryChallenge ?? user.skinProfile?.primaryChallenge;
+    const ageYears = skinProfile.ageYears ?? user.skinProfile?.ageYears;
+    const updated = await User.findByIdAndUpdate(user._id, { birthDate, sex, skinType, goals, customGoal, skinProfile: sealSkinProfile({ ...skinProfile, planMonths, primaryChallenge, ageYears, refreshedAt: new Date() }), recommendationsLockedUntil: null, ...(profileVersion ? { profileVersion } : {}), ...(countryCode ? countryFields(countryCode) : {}) }, { new: true });
+    // A different country makes the saved city and coordinates wrong, so they go.
+    if (countryCode && user.location?.countryCode && user.location.countryCode !== countryCode) {
+      await User.updateOne({ _id: user._id }, { $unset: { 'location.lat': 1, 'location.lng': 1, 'location.city': 1 } }).catch(() => {});
+    }
     // Safety first: a step the new answers rule out stops now, whatever they
     // choose to do with the rest of the plan.
     // A new length applies to the running plan too (never below the month they are in).
@@ -2310,7 +2314,7 @@ export async function updateUserTier(tier) {
       };
     }
 
-    const updates = { tier, isSubscribed: ACTIVE_SUBSCRIPTION_TIERS.includes(tier) };
+    const updates = manualTierFields(tier);
 
     await User.findByIdAndUpdate(user._id, updates);
     return { success: true };
@@ -2559,12 +2563,17 @@ export async function saveRoutineCompletion(time, step, isCompleted, timezone = 
       }).catch(() => {});
     }
 
+    // The very first tick ever earns "Plan started" on the spot, so the app can
+    // answer it with an instant win instead of waiting for the next dashboard load.
+    const firstTick = Boolean(isCompleted) && !(user.routineDays > 0) && !(user.badges || []).includes("plan_started");
+    if (firstTick) await User.updateOne({ _id: user._id }, { $addToSet: { badges: "plan_started" } }).catch(() => {});
+
     if (isCompleted) await recordCareDay(user, timezone).catch(() => {});
 
     // Today shows these steps and the streak; drop its cached copy so it is fresh on arrival.
     revalidatePath("/dashboard");
 
-    return { success: true };
+    return { success: true, ...(firstTick ? { firstTick: true } : {}) };
   } catch (err) {
     return { success: false };
   }
@@ -2586,59 +2595,6 @@ export async function saveWorkoutCompletion(isCompleted, timezone = "UTC") {
     revalidatePath("/dashboard");
     return { success: true };
   } catch {
-    return { success: false };
-  }
-}
-
-export async function getPercentileRank() {
-  try {
-    const user = await getDbUser();
-    if (!user || !user.optInComparison) return { success: false };
-    
-    const age = user.birthDate ? calculateAge(user.birthDate) : null;
-    if (!age) return { success: false, error: "We don't have your birth date on file yet." };
-
-    const minAgeDate = new Date(new Date().setFullYear(new Date().getFullYear() - (age + 5)));
-    const maxAgeDate = new Date(new Date().setFullYear(new Date().getFullYear() - (age - 5)));
-
-    // Find users in same age bracket (±5 years) and opted in. Only _id is
-    // ever used below, and — unlike the leaderboard — nothing here narrows
-    // by location, so this needs its own safety cap.
-    const peers = await User.find({
-      optInComparison: true,
-      birthDate: { $gte: minAgeDate, $lte: maxAgeDate },
-      _id: { $ne: user._id }
-    }).select("_id").limit(5000).lean();
-
-    if (peers.length < 5) {
-      return { success: true, notEnoughData: true };
-    }
-
-    const peerIds = peers.map(p => p._id);
-
-    // Get latest score of user
-    const userLatest = await Selfie.findOne({ userId: user._id, isAnalyzed: true }).sort({ takenAt: -1 }).lean();
-    if (!userLatest) return { success: false };
-
-    // Get latest scores of peers
-    const peerSelfies = await Selfie.aggregate([
-      { $match: { userId: { $in: peerIds }, isAnalyzed: true } },
-      { $sort: { takenAt: -1 } },
-      { $group: { _id: "$userId", latestScore: { $first: "$overallScore" } } }
-    ]);
-
-    const peerScores = peerSelfies.map(p => p.latestScore).filter(s => s != null);
-    if (peerScores.length === 0) return { success: true, notEnoughData: true };
-
-    const myScore = userLatest.overallScore;
-    const lowerOrEqual = peerScores.filter(s => s <= myScore).length;
-    
-    // Percentile = (number of scores below or equal to yours) / total scores * 100
-    const percentile = Math.round((lowerOrEqual / peerScores.length) * 100);
-
-    return { success: true, percentile, peerCount: peerScores.length };
-  } catch (err) {
-    Sentry.captureException(err, { tags: { scope: "percentile-rank" } });
     return { success: false };
   }
 }
@@ -2689,15 +2645,14 @@ export async function getCompanionState() {
     const tz = normalizeTimezone(user.timezone);
     const todayStart = getLocalDayStart(tz);
 
-    const [scanCount, latest, latestAnalyzed, todayLog, report] = await Promise.all([
+    const [scanCount, latest, latestAnalyzed, todayLog, planRoutine] = await Promise.all([
       Selfie.countDocuments({ userId: user._id }),
       Selfie.findOne({ userId: user._id }).sort({ takenAt: -1 }).select("takenAt").lean(),
       Selfie.findOne({ userId: user._id, isAnalyzed: true }).sort({ takenAt: -1 }).select("amRoutine pmRoutine").lean(),
       RoutineLog.findOne({ userId: user._id, date: { $gte: todayStart } }).select("amCompleted pmCompleted").lean(),
-      getUserReportStatus(user._id),
+      getTodayRoutineKeys(user._id, tz),
     ]);
 
-    const planRoutine = await getTodayRoutineKeys(user._id, tz);
     const amTotal = planRoutine ? planRoutine.am.length : latestAnalyzed?.amRoutine?.length || 0;
     const pmTotal = planRoutine ? planRoutine.pm.length : latestAnalyzed?.pmRoutine?.length || 0;
     const planView = planRoutine ? toPlanView(planRoutine.plan, getLocalDayKey(tz)) : null;
@@ -2719,7 +2674,6 @@ export async function getCompanionState() {
       longestStreak: user.longestStreak || 0,
       am: { done: Math.min(amTotal, todayLog?.amCompleted?.length || 0), total: amTotal },
       pm: { done: Math.min(pmTotal, todayLog?.pmCompleted?.length || 0), total: pmTotal },
-      reportReady: Boolean(report?.ready),
     };
   } catch {
     return null;

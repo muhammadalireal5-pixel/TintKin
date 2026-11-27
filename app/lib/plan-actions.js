@@ -13,6 +13,8 @@ import { notifyReportReadyIfDue } from "./report-notify";
 import { classifyProfile, toPlainUser } from "@/lib/plan/engine";
 import { CONCERNS } from "@/lib/constants/profile";
 import { PLAN_STATUS } from "@/lib/constants/plan";
+import { ONBOARDING_PATH } from "@/lib/journey";
+import { usableScanFilter } from "@/lib/utils/scan-filters";
 
 // Same checks as getDbUser() in actions.js.
 async function getPlanUser({ cached = false } = {}) {
@@ -27,7 +29,7 @@ async function getPlanUser({ cached = false } = {}) {
   const { uid, email, sv } = auth.decoded;
   const user = cached ? await findSessionUserCached(uid, email, sv) : await findSessionUser(auth.decoded);
   if (!user) redirect(SESSION_EXPIRED_PATH);
-  if (!user.onboardingComplete) redirect("/onboarding");
+  if (!user.onboardingComplete) redirect(ONBOARDING_PATH);
   return user;
 }
 
@@ -255,7 +257,7 @@ export async function getWelcomeState() {
     const user = await getPlanUser();
     const [plan, scan] = await Promise.all([
       findActivePlan(user._id),
-      Selfie.findOne({ userId: user._id, isAnalyzed: true, overallScore: { $ne: null }, "quality.level": { $ne: "low" } }).select("_id").lean(),
+      Selfie.findOne(usableScanFilter({ userId: user._id })).select("_id").lean(),
     ]);
     const p = classifyProfile(toPlainUser(user));
     return {

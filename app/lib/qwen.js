@@ -346,3 +346,24 @@ If no ingredient list is readable, respond {"name": "", "ingredients": ""}.`;
     ingredients: typeof parsed.ingredients === "string" ? parsed.ingredients.slice(0, 4000) : "",
   };
 }
+
+/**
+ * Free-form skincare answer from Kin. `system` comes from buildKinSystemPrompt
+ * and `turns` are the sanitised last few chat turns ending with the question.
+ */
+export async function generateKinAnswer(system, turns) {
+  try {
+    const response = await getOpenAIClient().chat.completions.create({
+      model: process.env.QWEN_MODEL_NAME || "deepseek-v4-pro-0813",
+      enable_thinking: false,
+      max_tokens: 300,
+      messages: [{ role: "system", content: system }, ...turns],
+    });
+    const text = response.choices[0]?.message?.content?.trim();
+    if (!text) return errorResult(ERROR_CODES.AI_ADVICE_UNAVAILABLE, "Kin had no answer.");
+    return okResult({ reply: text });
+  } catch (err) {
+    Sentry.captureException(err, { tags: { scope: "ai-kin-answer" }, extra: { status: err?.status } });
+    return errorResult(ERROR_CODES.AI_ADVICE_UNAVAILABLE, "Kin couldn't answer just now.");
+  }
+}
