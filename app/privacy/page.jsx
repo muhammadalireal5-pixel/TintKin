@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PageHeader from "@/app/components/ui/PageHeader";
+import CookieSettingsButton from "@/app/components/CookieSettingsButton";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -63,15 +64,23 @@ export default function PrivacyPage() {
               <li><strong>PerfectCorp (YouCam):</strong> For analyzing skin metrics.</li>
               <li><strong>Alibaba Cloud (Qwen):</strong> For writing your personalised plan, routine and check-in adjustments. It receives your numerical scores, your plan progress and routine consistency, and basic profile details (age, sex, skin type and goals) (no images, name or email are sent to this service). This service is based outside your country.</li>
               <li><strong>Resend:</strong> For sending account emails (password reset, email verification, and data export emails if you request one).</li>
-              <li><strong>Sentry:</strong> For error monitoring, so we can detect and fix bugs. Sentry data is automatically filtered to remove emails, images, and other personal details before it is sent.</li>
+              <li><strong>Sentry:</strong> For error monitoring, so we can detect and fix bugs (in your browser only if you accept error reports). Sentry data is automatically filtered to remove emails, images, and other personal details before it is sent.</li>
               <li><strong>Polar:</strong> For processing credit purchases and refunds, if you buy credits in the shop.</li>
               <li><strong>Vercel:</strong> For hosting the application.</li>
             </ul>
           </section>
 
           <section>
-            <h2 className="text-lg sm:text-xl font-semibold text-accent mb-3">5. Cookies and Sessions</h2>
-            <p>We use a single, essential session cookie to keep you signed in; it contains no data beyond your account ID and session status. If you sign in with Google, Google may also set its own cookies during that sign-in step. We do not use advertising or tracking cookies.</p>
+            <h2 id="cookies" className="text-lg sm:text-xl font-semibold text-accent mb-3">5. Cookies and Similar Storage</h2>
+            <p className="mb-3">Essential items work without asking, because the app cannot run without them. Everything optional stays off until you say yes in the cookie banner. We do not use advertising or tracking cookies, and we do not sell your data.</p>
+            <ul className="list-disc pl-5 space-y-2">
+              <li><strong>Sign-in session cookie (essential):</strong> keeps you signed in. It holds your account ID and session status only, and lasts for your session.</li>
+              <li><strong>Theme cookie, <code>tk-theme</code> (essential):</strong> remembers the colour theme you picked.</li>
+              <li><strong>Cookie choice, <code>tk-consent</code> (essential):</strong> remembers your answer to the banner for up to 6 months, then we ask again.</li>
+              <li><strong>Local storage (essential):</strong> small settings kept on your device so the app behaves as you set it, such as where Kin sits on screen, an unfinished sign-up, or a friend&rsquo;s invite code. Nothing here is sent to advertisers.</li>
+              <li><strong>Error reports (optional, off until you accept):</strong> if you accept, your browser sends crash and speed reports to Sentry (EU data centre), with personal details removed. This does not set advertising cookies. If you decline, no browser-side reports are sent.</li>
+            </ul>
+            <p className="mt-3">If you sign in with Google, Google may set its own cookies on its sign-in page. You can change your choice at any time with <CookieSettingsButton className="text-accent underline hover:text-accent-deep" />. We also keep server-side error logs of failures in our own systems, which do not read anything from your device.</p>
           </section>
 
           <section>

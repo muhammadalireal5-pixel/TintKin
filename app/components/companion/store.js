@@ -89,3 +89,8 @@ export function kinSay(text) {
 export function refreshCompanion() {
   window.dispatchEvent(new Event("tk-companion-refresh"));
 }
+
+/** Open the Kin chat sheet (the one place to ask Kin a question). */
+export function openKinChat() {
+  window.dispatchEvent(new Event("tk-kin-open-chat"));
+}

@@ -27,13 +27,13 @@ export default async function SharePage() {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-accent transition-colors mb-5 group"
         >
           <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
-          Back to Dashboard
+          Back to today
         </Link>
 
         <PageHeader
           eyebrow="TintKin"
           title="My Skin Card"
-          subtitle="Download and share your skin health snapshot — watermarked with tintkin.com."
+          subtitle="Save it or share it. The card carries a small tintkin.com mark."
         />
 
         {/* The card */}

@@ -38,7 +38,7 @@ export default function KinChat({ plan, onPlan, onApprove, intro, suggestions })
       ...m,
       {
         from: "kin",
-        text: res?.reply || res?.error || "Hmm, I couldn't do that just now.",
+        text: res?.reply || res?.error || "I couldn't do that just now. Try rephrasing.",
         typed: true,
         dropped: res?.dropped || [],
         added: res?.added || [],
@@ -47,7 +47,7 @@ export default function KinChat({ plan, onPlan, onApprove, intro, suggestions })
   };
 
   const approve = () => {
-    setMessages((m) => [...m, { from: "me", text: "Looks great" }, { from: "kin", text: "Love it. Tap start whenever you're ready, and I'll be here every day.", typed: true }]);
+    setMessages((m) => [...m, { from: "me", text: "Looks great" }, { from: "kin", text: "Good. Start whenever you're ready.", typed: true }]);
     setNudge((n) => n + 1);
     onApprove?.();
   };
@@ -55,9 +55,9 @@ export default function KinChat({ plan, onPlan, onApprove, intro, suggestions })
   const lastKin = messages.map((m) => m.from).lastIndexOf("kin");
 
   return (
-    <section className="tk-card p-4 sm:p-5 bg-gradient-to-br from-surface to-accent-soft/40" aria-label="Chat with Kin">
+    <section className="tk-card p-4 sm:p-5" aria-label="Chat with Kin">
       <div className="flex items-start gap-3">
-        <KinAvatar size={52} nudge={nudge} />
+        <KinAvatar size={44} nudge={nudge} />
         <div className="flex-1 min-w-0 space-y-2.5">
           {messages.map((m, i) =>
             m.from === "kin" ? (
@@ -80,7 +80,7 @@ export default function KinChat({ plan, onPlan, onApprove, intro, suggestions })
           )}
           {busy && (
             <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-md bg-paper border border-line px-3.5 py-2.5 text-sm text-muted">
-              <Loader2 size={14} className="animate-spin" /> Kin is thinking…
+              <Loader2 size={14} className="animate-spin" /> Thinking…
             </div>
           )}
           <div ref={endRef} />
@@ -109,7 +109,7 @@ export default function KinChat({ plan, onPlan, onApprove, intro, suggestions })
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={300}
-          placeholder="Tell Kin what to change…"
+          placeholder="Change anything, e.g. fewer steps"
           aria-label="Tell Kin what to change"
           className="tk-input flex-1"
           disabled={busy}

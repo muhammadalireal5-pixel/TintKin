@@ -10,12 +10,12 @@ import {
   Sparkles,
   FileText,
   Trophy,
-  Flame,
   Share2,
-  ScanFace,
 } from "lucide-react";
 import SegmentedTabs from "@/app/components/ui/SegmentedTabs";
+import PageHeader from "@/app/components/ui/PageHeader";
 import StreakChip from "./StreakChip";
+import { useToast } from "@/app/components/ToastProvider";
 import { kinSay } from "@/app/components/companion/store";
 import { milestoneLine } from "@/app/components/companion/brain";
 import { scoreBand } from "./skin-summary";
@@ -79,11 +79,11 @@ function SkinAge({ skinAge, realAge }) {
   const hasActual = typeof realAge === "number";
   const gap = hasActual ? skinAge - realAge : null;
   const tone = gap == null ? "muted" : gap <= 0 ? "success" : gap <= 10 ? "warn" : "danger";
-  const gapText = gap == null ? null : gap > 0 ? `+${yrs(gap)}` : gap < 0 ? `\u2212${yrs(-gap)}` : "On par";
+  const gapText = gap == null ? null : gap > 0 ? `+${yrs(gap)}` : gap < 0 ? `−${yrs(-gap)}` : "On par";
   return (
     <div className="text-right min-w-0" aria-label={`Skin age ${skinAge}${hasActual ? `, actual age ${realAge}` : ""}`}>
       <p className="tk-eyebrow">Skin age</p>
-      <p className={`mt-1 text-[3.25rem] sm:text-[4rem] font-semibold leading-none tabular-nums ${TONES[tone].text}`}>{skinAge}</p>
+      <p className={`mt-1 text-[3rem] sm:text-[3.5rem] font-semibold leading-none tabular-nums ${TONES[tone].text}`}>{skinAge}</p>
       {hasActual && (
         <p className="mt-2 text-xs text-muted whitespace-nowrap">
           Actual {realAge} &middot; <span className={`font-semibold ${TONES[tone].text}`}>{gapText}</span>
@@ -93,23 +93,19 @@ function SkinAge({ skinAge, realAge }) {
   );
 }
 
-function MetricTile({ m, value }) {
+function MetricRow({ m, value }) {
   const tone = TONES[metricTone(value)];
   const has = typeof value === "number";
   const shown = has ? Math.round(value) : null;
   return (
     <Link
       href="/what-if"
-      role="listitem"
       aria-label={`${m.fullLabel || m.label}: ${has ? shown : "not scanned yet"}. Open What-If`}
-      className="tk-tile block p-3 hover:border-accent/40 transition-colors"
+      className="flex items-center gap-3 hover:opacity-80 transition-opacity"
     >
-      <span className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-muted truncate">{m.label}</span>
-        <span className={`text-base font-semibold tabular-nums ${tone.text}`}>{has ? shown : "\u2014"}</span>
-      </span>
+      <span className="w-20 shrink-0 text-sm text-muted">{m.label}</span>
       <span
-        className="mt-2 block h-1.5 rounded-full bg-line overflow-hidden"
+        className="flex-1 h-1.5 rounded-full bg-line overflow-hidden"
         role="progressbar"
         aria-label={`${m.label} score`}
         aria-valuemin={0}
@@ -118,23 +114,36 @@ function MetricTile({ m, value }) {
       >
         {has && <span className={`block h-full rounded-full ${tone.bar} transition-all duration-500`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />}
       </span>
+      <span className={`w-8 shrink-0 text-right text-sm font-semibold tabular-nums ${tone.text}`}>{has ? shown : "—"}</span>
     </Link>
   );
 }
 
-/** One card: score and skin age side by side, then the four metrics. */
-function SkinCard({ mode, score, delta, startScore, weekScans, skinAge, realAge, metrics }) {
-  const label = mode === "week" ? "WEEKLY SCORE" : "SKIN SCORE";
+/** Flat: score and skin age side by side, then the four metrics as rows. */
+function SkinSection({ mode, setMode, score, delta, startScore, weekScans, skinAge, realAge, metrics, focus }) {
+  const label = mode === "week" ? "Weekly score" : "Skin score";
   const has = typeof score === "number";
   const band = scoreBand(score);
   return (
-    <section data-tour="score" className="tk-card p-4 sm:p-6 lg:p-8" aria-label="Skin score">
+    <section data-tour="score" className="tk-section" aria-label="Skin score">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="tk-section-title">{label}</h2>
+        <SegmentedTabs
+          data-tour="toggle"
+          label="Score view"
+          value={mode}
+          onChange={setMode}
+          items={[
+            { id: "today", label: "Latest" },
+            { id: "week", label: "Week" },
+          ]}
+        />
+      </div>
       <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 items-start">
         <div className="min-w-0">
-          <p className="tk-eyebrow">{label}</p>
-          <div className="flex items-baseline gap-1 mt-1">
-            <span className="text-[3.25rem] sm:text-[4rem] font-semibold leading-none text-primary tabular-nums">
-              {has ? Math.round(score) : "\u2014"}
+          <div className="flex items-baseline gap-1">
+            <span className="text-[3rem] sm:text-[3.5rem] font-semibold leading-none text-primary tabular-nums">
+              {has ? Math.round(score) : "—"}
             </span>
             <span className="text-sm text-muted">/100</span>
             {band && <span className="ml-1 text-xs font-medium text-muted whitespace-nowrap">{band}</span>}
@@ -145,39 +154,42 @@ function SkinCard({ mode, score, delta, startScore, weekScans, skinAge, realAge,
         </div>
         {typeof skinAge === "number" && <SkinAge skinAge={skinAge} realAge={realAge} />}
       </div>
-
-      <div className="my-4 h-px bg-line" />
-
-      <div data-tour="metrics" className="grid grid-cols-2 gap-2.5 rounded-2xl" role="list" aria-label="Skin metrics">
-        {metrics.map((m) => <MetricTile key={m.key} m={m} value={mode === "week" ? m.week : m.today} />)}
+      <div data-tour="metrics" className="flex flex-col gap-3" role="list" aria-label="Skin metrics">
+        {metrics.map((m) => (
+          <div key={m.key} role="listitem"><MetricRow m={m} value={mode === "week" ? m.week : m.today} /></div>
+        ))}
       </div>
+      {focus?.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-muted">Plan focus:</span>
+          {focus.map((f) => <span key={f.metric} className="tk-chip">{f.label}</span>)}
+        </div>
+      )}
     </section>
   );
 }
 
-function ExploreGrid({ reportReady, showLeaderboard }) {
+function ExploreRows({ reportReady, showLeaderboard }) {
   const items = [
     { href: "/products", label: "Product check", sub: "Does it fit your plan?", icon: FlaskConical },
     { href: "/what-if", label: "What-If", sub: "Preview 6 months ahead", icon: Sparkles },
-    { href: "/reports", label: "Reports", sub: reportReady ? "New report ready" : "Progress reports", icon: FileText, dot: reportReady },
+    { href: "/reports", label: "Reports", sub: reportReady ? "A new report is ready" : "Progress reports", icon: FileText, dot: reportReady },
     showLeaderboard && { href: "/leaderboard", label: "Leaderboard", sub: "Days of care this month", icon: Trophy },
+    { href: "/share", label: "Share progress", sub: "A card of your streak and score", icon: Share2 },
   ].filter(Boolean);
   return (
-    <section data-tour="explore" aria-label="Explore" className="rounded-2xl">
-      <h2 className="text-base font-semibold text-primary mb-3">Explore</h2>
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+    <section data-tour="explore" aria-label="Explore" className="tk-section">
+      <h2 className="tk-section-title">Explore</h2>
+      <div className="tk-rows">
         {items.map(({ href, label, sub, icon: Icon, dot }) => (
-          <Link
-            key={href}
-            href={href}
-            className="tk-tile relative flex items-center gap-3 p-3 hover:border-accent/40 transition-colors"
-          >
-            <span className="tk-icon-circle w-9 h-9"><Icon size={17} /></span>
-            <span className="min-w-0">
+          <Link key={href} href={href} className="flex items-center gap-3 group">
+            <Icon size={18} className="text-accent shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-primary">{label}</span>
-              <span className="block tk-text-micro text-muted truncate">{sub}</span>
+              <span className="block text-xs text-muted truncate">{sub}</span>
             </span>
-            {dot && <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />}
+            {dot && <span className="w-2 h-2 rounded-full bg-accent" aria-label="New" />}
+            <ChevronRight size={16} className="text-muted shrink-0 group-hover:text-accent transition-colors" aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -186,100 +198,102 @@ function ExploreGrid({ reportReady, showLeaderboard }) {
 }
 
 /**
- * The "Today" screen: greeting, Today/This-week toggle (the reference's
- * Skin | Hair toggle — TintKin is skin-only, so it switches the score between
- * the latest scan and the weekly average), the skin card (score, skin age and
- * the four metrics in one), the first-week checklist, and shortcuts. The plan
- * card is the one way into today's steps. On desktop it splits into a main
- * column and a side rail.
+ * The Today screen. Skeleton (docs/ui-spec.md): header, at most one banner,
+ * one hero (the next best action), then labelled groups: Today (mirror check,
+ * first week, this week), the skin score and metrics, and Explore. Streaks,
+ * trophies and sharing live behind the streak chip. On desktop the groups
+ * split into a main column and a side column.
  */
-export default function TodayView({ data, radar, banners, planCard, afterPlan = null, sinceStart, scanInvite = null, showLeaderboard = true }) {
+export default function TodayView({ data, radar, banner, hero, weekRow = null, mirror = null, checklist = null, scanInvite = null, focus = null, sinceStart, showLeaderboard = true }) {
   const [mode, setMode] = useState("today");
+  const { showToast } = useToast();
   const greeting = useSyncExternalStore(noopSubscribe, greetingNow, () => "Hello,");
   const week = data.weekScore;
   // Charts measure their container; mounting one inside a display:none box gives 0x0 warnings.
   const isLarge = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG_QUERY).matches, () => false);
 
   const score = mode === "week" ? week.overall : data.score;
-  // No scan yet: the plan leads and scan-based cards stay out of the way.
+  // No scan yet: the plan leads and scan-based sections stay out of the way.
   const noScan = data.score == null && !data.metrics.some((m) => m.today != null);
 
-  // One warm line per newly reached milestone, then quiet (it is persisted as
-  // unlocked server-side, so a reload does not repeat it).
+  // One toast per newly reached milestone, then Kin adds one line. It is
+  // persisted as unlocked server-side, so a reload does not repeat it.
   const newMilestone = data.newMilestones?.[0];
+  const milestoneCount = data.newMilestones?.length || 0;
   useEffect(() => {
     if (!newMilestone) return undefined;
+    const more = milestoneCount - 1;
+    showToast({
+      type: "success",
+      title: `Milestone reached: ${newMilestone}`,
+      message: more > 0 ? `And ${more} more in your trophy case.` : "See it in your trophy case.",
+      duration: 6000,
+    });
     const t = window.setTimeout(() => kinSay(milestoneLine(newMilestone)), 1500);
     return () => window.clearTimeout(t);
-  }, [newMilestone]);
+  }, [newMilestone, milestoneCount, showToast]);
+
+  const todayRows = [mirror, checklist, weekRow].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-x-6 lg:gap-y-6 lg:items-start">
-      <div className="contents lg:flex lg:flex-col lg:gap-5 lg:min-w-0">
-        <header className="order-1">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-muted">{greeting}</p>
-              <h1 className="text-[2rem] sm:text-4xl lg:text-4xl xl:text-5xl font-semibold text-primary leading-tight truncate">
-                {data.firstName || "Welcome back"}
-              </h1>
-            </div>
-            <div className="shrink-0 flex items-center gap-3">
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          className="!mb-0 items-center"
+          eyebrow={greeting}
+          title={<span className="block truncate">{data.firstName || "Welcome back"}</span>}
+          action={
+            <div className="flex items-center gap-3">
               {!noScan && data.photoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={data.photoUrl} alt="Your latest scan" referrerPolicy="no-referrer" className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover object-center border-2 border-paper shadow-[0_6px_16px_-6px_rgb(var(--tk-ink-rgb)/0.45)]" />
+                <img src={data.photoUrl} alt="Your latest scan" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full object-cover object-center border-2 border-paper shadow-[0_6px_16px_-6px_rgb(var(--tk-ink-rgb)/0.45)]" />
               )}
               <StreakChip align="right" streak={data.streak} longestStreak={data.longestStreak} weeklyGoal={data.weeklyGoal} trophies={data.trophies} />
             </div>
-          </div>
-        </header>
-
-        {banners && <div className="order-1 flex flex-col gap-3 empty:hidden">{banners}</div>}
-
-        {planCard && <div className="order-2">{planCard}</div>}
-
-        {noScan ? (
-          scanInvite && <div className="order-3">{scanInvite}</div>
-        ) : (
-          <>
-            <SegmentedTabs
-              data-tour="toggle"
-              className="order-3 lg:max-w-sm"
-              label="Score view"
-              value={mode}
-              onChange={setMode}
-              items={[
-                { id: "today", label: "Today" },
-                { id: "week", label: "This week" },
-              ]}
-            />
-
-            <div className="order-4">
-              <SkinCard
-                mode={mode}
-                score={score}
-                delta={data.delta}
-                startScore={sinceStart?.score}
-                weekScans={week.scanCount}
-                skinAge={data.skinAge}
-                realAge={data.realAge}
-                metrics={data.metrics}
-              />
-            </div>
-          </>
-        )}
-
+          }
+        />
+        {banner}
+        {hero}
       </div>
 
-      <div className="contents lg:flex lg:flex-col lg:gap-5 lg:min-w-0 lg:sticky lg:top-20 lg:self-start">
-        {afterPlan && <div className="order-5 empty:hidden flex flex-col gap-4">{afterPlan}</div>}
-        {radar && isLarge && (
-          <section className="tk-card p-4 sm:p-5 order-8" aria-label="Skin profile">
-            <h2 className="text-base font-semibold text-primary mb-1">Skin profile</h2>
-            <div className="relative h-60">{radar}</div>
-          </section>
-        )}
-        <div className="order-9"><ExploreGrid reportReady={data.reportReady} showLeaderboard={showLeaderboard} /></div>
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12 lg:items-start">
+        <div className="tk-stack min-w-0">
+          {todayRows.length > 0 && (
+            <section className="tk-section" aria-label="Today">
+              <h2 className="tk-section-title">Today</h2>
+              <div className="tk-rows">
+                {todayRows.map((node, i) => <div key={i}>{node}</div>)}
+              </div>
+            </section>
+          )}
+
+          {noScan ? (
+            scanInvite
+          ) : (
+            <SkinSection
+              mode={mode}
+              setMode={setMode}
+              score={score}
+              delta={data.delta}
+              startScore={sinceStart?.score}
+              weekScans={week.scanCount}
+              skinAge={data.skinAge}
+              realAge={data.realAge}
+              metrics={data.metrics}
+              focus={focus}
+            />
+          )}
+        </div>
+
+        <div className="tk-stack min-w-0 lg:sticky lg:top-20">
+          <ExploreRows reportReady={data.reportReady} showLeaderboard={showLeaderboard} />
+          {radar && isLarge && (
+            <section className="tk-card p-4 sm:p-5" aria-label="Skin profile">
+              <h2 className="tk-section-title mb-1">Skin profile</h2>
+              <div className="relative h-60">{radar}</div>
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );

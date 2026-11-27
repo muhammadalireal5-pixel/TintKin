@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getLeaderboard } from "@/app/lib/actions";
 import { useSettings } from "@/app/context/SettingsContext";
 import {
@@ -22,14 +22,21 @@ const SCOPES = [
   { id: "international", label: "Global", icon: Globe },
 ];
 
-export default function LeaderboardCard({ hasCity = true }) {
+export default function LeaderboardCard({ hasCity = true, initialData = null }) {
   const { openSettings } = useSettings();
   const [activeScope, setActiveScope] = useState(hasCity ? "city" : "international");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // The page loads the default tab with everything else, so it paints with the rest.
+  const [data, setData] = useState(initialData);
+  const [loading, setLoading] = useState(!initialData);
+  const prefetched = useRef(Boolean(initialData));
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    // The first scope arrived with the page; only later tab switches fetch.
+    if (prefetched.current) {
+      prefetched.current = false;
+      return undefined;
+    }
     let isCurrent = true;
 
     getLeaderboard(activeScope)

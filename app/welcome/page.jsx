@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getWelcomeState } from "@/app/lib/plan-actions";
+import { HOME_PATH } from "@/lib/journey";
 import WelcomeClient from "./WelcomeClient";
 
 export const metadata = {
@@ -14,7 +15,7 @@ export default async function WelcomePage() {
   const state = await getWelcomeState();
   // Already has a plan: nothing to set up, go straight to it.
   if (state.success && state.hasPlan) redirect("/routine");
-  if (!state.success) redirect("/dashboard");
+  if (!state.success) redirect(HOME_PATH);
 
   return <WelcomeClient firstName={state.firstName} profile={state.profile} hasScan={state.hasScan} />;
 }

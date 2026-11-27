@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
-import { kinSay } from "./companion/store";
 
 export const THEMES = [
   { id: "sage", label: "Sage & cream", swatch: ["#667640", "#E7EBD6"], themeColor: "#FDFBF7" },
@@ -26,9 +25,6 @@ function applyTheme(id) {
   document.cookie = `${COOKIE}=${theme.id}; path=/; max-age=31536000; samesite=lax`;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.themeColor);
   window.dispatchEvent(new Event(EVENT));
-  kinSay(
-    { sage: "Sage and cream! Fresh, just like our logo.", rose: "Rose clay! So soft and pretty.", terracotta: "Terracotta! Warm and cozy. Love it." }[theme.id]
-  );
 }
 
 /**
@@ -51,7 +47,7 @@ export default function ThemeToggle({ variant = "cards", className = "" }) {
             aria-label={t.label}
             title={t.label}
             onClick={() => applyTheme(t.id)}
-            className={`w-6 h-6 rounded-full border-2 transition-transform ${current === t.id ? "border-primary scale-110" : "border-white"} shadow-sm`}
+            className={`w-6 h-6 rounded-full border-2 transition-transform motion-reduce:transition-none ${current === t.id ? "border-primary scale-110" : "border-white"} shadow-sm`}
             style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }}
           />
         ))}
@@ -60,29 +56,32 @@ export default function ThemeToggle({ variant = "cards", className = "" }) {
   }
 
   return (
-    <div role="radiogroup" aria-label="Colour theme" className={`grid grid-cols-1 sm:grid-cols-3 gap-3 ${className}`}>
-      {THEMES.map((t) => {
-        const active = current === t.id;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => applyTheme(t.id)}
-            className={`relative flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors ${
-              active ? "border-accent bg-accent-soft/60" : "border-line bg-surface hover:bg-blush/50"
-            }`}
-          >
-            <span
-              className="w-10 h-10 rounded-full shrink-0 border-2 border-white shadow-sm"
-              style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }}
-            />
-            <span className="text-sm font-semibold text-primary">{t.label}</span>
-            {active && <Check size={16} className="absolute top-2.5 right-2.5 text-accent" />}
-          </button>
-        );
-      })}
+    <div role="radiogroup" aria-label="Colour theme" className={`flex flex-col ${className}`}>
+      <p className="text-[15px] font-medium text-primary mb-2">Colour theme</p>
+      <div className="flex flex-wrap gap-2">
+        {THEMES.map((t) => {
+          const active = current === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => applyTheme(t.id)}
+              className={`inline-flex items-center gap-2 min-h-11 rounded-full border px-3.5 text-sm font-medium transition-transform motion-reduce:transition-none active:scale-95 ${
+                active ? "border-accent bg-accent-soft/60 text-primary" : "border-line text-muted hover:text-primary"
+              }`}
+            >
+              <span
+                className="w-5 h-5 rounded-full shrink-0 border border-white shadow-sm"
+                style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }}
+              />
+              {t.label}
+              {active && <Check size={14} className="text-accent" aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

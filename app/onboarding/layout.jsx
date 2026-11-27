@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser, findSessionUser, SESSION_EXPIRED_PATH } from "@/app/lib/auth-server";
 import { connectDb } from "@/app/lib/mongoose";
+import { findActivePlan } from "@/app/lib/plan";
+import { journeyStage, routeForStage } from "@/lib/journey";
 
 export const metadata = {
   title: "Get Started",
@@ -26,7 +28,10 @@ export default async function OnboardingLayout({ children }) {
     const user = await findSessionUser(decoded);
     if (!user) redirect(SESSION_EXPIRED_PATH);
     if (user.onboardingComplete) {
-        redirect("/dashboard");
+        // Answers are saved: send them to where they belong (the plan-building
+        // screen if they never built one, otherwise home), not back into the questions.
+        const plan = await findActivePlan(user._id).catch(() => null);
+        redirect(routeForStage(journeyStage({ onboardingComplete: true, hasPlan: Boolean(plan) })));
     }
     
     return <>{children}</>;

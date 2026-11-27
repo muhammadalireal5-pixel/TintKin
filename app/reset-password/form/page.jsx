@@ -40,8 +40,8 @@ export default function ResetPasswordFormPage() {
     e.preventDefault();
     setError("");
 
-    if (newPassword.length < 12) {
-      setError("Password must be at least 12 characters long.");
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
       return;
     }
 
@@ -114,7 +114,7 @@ export default function ResetPasswordFormPage() {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <p className="mt-1 text-xs text-muted">Must be at least 12 characters. Avoid common passwords.</p>
+            <p className="mt-1 text-xs text-muted">Must be at least 8 characters. Avoid common passwords.</p>
           </div>
 
           <div>

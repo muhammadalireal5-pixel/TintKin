@@ -23,7 +23,7 @@ export default function EmailVerificationBanner({ user }) {
   };
 
   return (
-    <div className="mb-6 p-4 sm:p-5 bg-accent-soft border border-accent/20 rounded-[1.25rem] tk-anim-1">
+    <div className="p-4 sm:p-5 bg-accent-soft border border-accent/20 rounded-[1.25rem] tk-anim-1">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 tk-icon-circle bg-surface text-accent shrink-0 mt-0.5">
@@ -35,7 +35,7 @@ export default function EmailVerificationBanner({ user }) {
             </h3>
             <p className="text-xs text-muted max-w-xl mt-0.5 leading-relaxed">
               {state === "sent"
-                ? "Confirmation email sent — check your inbox (and spam folder)."
+                ? "Confirmation email sent. Check your inbox and spam folder."
                 : `We sent a confirmation link to ${user?.email || "your email"} when you signed up. Didn't get it?`}
             </p>
           </div>
@@ -46,7 +46,7 @@ export default function EmailVerificationBanner({ user }) {
             disabled={state === "sending"}
             className="shrink-0 tk-pill-btn tk-btn-primary !px-4 !py-1.5 !text-xs disabled:opacity-50 cursor-pointer"
           >
-            {state === "sending" ? "Sending…" : "Resend Email"}
+            {state === "sending" ? "Sending…" : "Resend email"}
           </button>
         )}
       </div>

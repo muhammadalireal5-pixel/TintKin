@@ -12,13 +12,13 @@ export default function StreakPhotoBanner({ latestSelfie, user }) {
   if (dismissed || !hasLoggedToday) return null;
 
   return (
-    <div className="mb-6 p-4 bg-accent-soft border border-accent/20 rounded-[1.25rem] flex items-start justify-between gap-3 tk-anim-2 relative">
+    <div className="p-4 bg-accent-soft border border-accent/20 rounded-[1.25rem] flex items-start justify-between gap-3 tk-anim-2 relative">
       <div className="flex items-start gap-3">
         <Sparkles className="w-5 h-5 text-accent shrink-0 mt-0.5" />
         <div>
-          <h3 className="font-semibold text-primary">Photo logged!</h3>
+          <h3 className="font-semibold text-primary">Photo logged</h3>
           <p className="text-sm text-muted">
-            You&apos;ve successfully maintained your streak today. Your next deep analysis is coming up based on your subscription tier.
+            Your streak is safe for today. Your next full analysis comes with your next scheduled scan.
           </p>
         </div>
       </div>

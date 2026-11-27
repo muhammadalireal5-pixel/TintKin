@@ -1,7 +1,7 @@
 import { getLatestData } from "@/app/lib/actions";
 import { getActivePlan } from "@/app/lib/plan-actions";
 import PageHeader from "@/app/components/ui/PageHeader";
-import RoutineChecklist from "@/app/dashboard/RoutineChecklist";
+import RoutineToday from "./RoutineToday";
 import PlanHeader from "@/app/plan/PlanHeader";
 import PlanAim from "@/app/plan/PlanAim";
 import PickedForYou from "@/app/plan/PickedForYou";
@@ -23,14 +23,13 @@ export const metadata = {
 
 export default async function RoutinePage({ searchParams }) {
     const { tab } = await searchParams;
-    const { user, latestSelfie, latestAnalyzedSelfie, todayRoutineLog, recommendedProducts } = await getLatestData(null, { selfieLimit: 1 });
+    // Never throws: a failed plan load just means "no plan to show yet".
+    const [latest, planRes] = await Promise.all([getLatestData(null, { selfieLimit: 1 }), getActivePlan()]);
+    const { user, latestSelfie, latestAnalyzedSelfie, todayRoutineLog, recommendedProducts } = latest;
 
     const source = latestAnalyzedSelfie || latestSelfie || {};
-    const { amRoutine, pmRoutine, facialWorkout } = source;
+    const { facialWorkout } = source;
 
-    // Never throws: a failed load just means "no plan to show yet", and the
-    // builder below retries it.
-    const planRes = await getActivePlan();
     const plan = planRes?.success ? planRes.plan : null;
 
     // Only picks made for this person count; there is no generic starter list here.
@@ -44,39 +43,47 @@ export default async function RoutinePage({ searchParams }) {
         workoutDone: Boolean(todayRoutineLog?.workoutDone),
     };
 
+    // One prompt at a time, by priority; the rest wait their turn.
+    let banner = null;
+    if (plan) {
+        switch (plan.prompt) {
+            case "ratings": banner = <RatingsForm plan={plan} title="Your scan is in. How does your skin feel?" cta="Save my ratings" />; break;
+            case "review": banner = <CheckInReview />; break;
+            case "next_plan": banner = <NextPlanCard />; break;
+            case "check_in": banner = <CheckInCard plan={plan} />; break;
+            default: if (!user?.skinProfile?.concerns?.length) banner = <ProfileUpdateBanner />;
+        }
+    }
+
     return (
         <div className="tk-container pt-1 sm:pt-4 pb-10">
-            <PageHeader title="Plan" subtitle="Morning and evening steps, adjusted at every check-in." />
+            <PageHeader title="Plan" subtitle="Today's steps, adjusted at every check-in." />
 
             {plan ? (
-                <div className="tk-plan-layout flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6 xl:items-start">
-                    {!user?.skinProfile?.concerns?.length && <ProfileUpdateBanner />}
-                    {plan.needsRatings && <RatingsForm plan={plan} title="Your scan is in. How does your skin feel?" cta="Save my ratings" />}
-                    {plan.pendingReview && !plan.needsRatings && <CheckInReview />}
-                    {plan.expired && <NextPlanCard />}
-                    <PlanHeader plan={plan} />
-                    {!plan.expired && plan.nextCheckIn?.isDue && <CheckInCard plan={plan} />}
-                    {!plan.expired && <ReadinessCard coach={plan.coach} />}
+                <div className="tk-plan-layout flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-x-8 xl:items-start">
+                    {banner}
                     <div className="tk-plan-session min-w-0">
-                    <RoutineChecklist
-                        amRoutine={plan.steps.am}
-                        pmRoutine={plan.steps.pm}
-                        newStepIds={plan.newStepIds}
-                        offSteps={plan.coach?.off ?? []}
-                        planDay={plan.day}
-                        coached={Boolean(plan.coach) && !plan.expired}
-                        {...routineProps}
-                    />
+                        <RoutineToday
+                            amRoutine={plan.steps.am}
+                            pmRoutine={plan.steps.pm}
+                            newStepIds={plan.newStepIds}
+                            offSteps={plan.coach?.off ?? []}
+                            planDay={plan.day}
+                            planLength={plan.durationDays}
+                            coached={Boolean(plan.coach) && !plan.expired}
+                            {...routineProps}
+                        >
+                            {!plan.expired && <ReadinessCard coach={plan.coach} />}
+                        </RoutineToday>
                     </div>
-                    <div className="tk-plan-context min-w-0"><PlanAim progress={plan.progress} /></div>
-                    <PickedForYou products={products} />
+                    <div className="tk-plan-context tk-stack min-w-0">
+                        <PlanHeader plan={plan} />
+                        <PlanAim progress={plan.progress} />
+                        <PickedForYou products={products} />
+                    </div>
                 </div>
             ) : (
-                <div className="flex flex-col gap-4">
-                    <PlanBuilder />
-                    <RoutineChecklist amRoutine={amRoutine} pmRoutine={pmRoutine} {...routineProps} />
-                    <PickedForYou products={products} />
-                </div>
+                <PlanBuilder />
             )}
         </div>
     );

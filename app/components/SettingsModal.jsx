@@ -508,7 +508,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           <p className="text-lg font-semibold text-primary">Settings</p>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-blush transition-colors text-muted hover:text-primary"
+            className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full hover:bg-blush transition-colors text-muted hover:text-primary"
             aria-label="Close settings"
           >
             <X size={18} />
@@ -516,9 +516,9 @@ export default function SettingsModal({ isOpen, onClose }) {
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-base px-4 py-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-paper px-5 py-2">
           {/* Account */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-3">
               Account
             </p>
@@ -626,7 +626,7 @@ export default function SettingsModal({ isOpen, onClose }) {
 
           {/* Install App */}
           {(canInstall || isInstalled || isIOS) && (
-            <div className="tk-card px-5 py-4">
+            <div className="py-5 border-t border-line first:border-t-0">
               <div className="flex items-center gap-2 mb-3">
                 <MonitorSmartphone size={14} className="text-accent" />
                 <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
@@ -656,7 +656,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           )}
 
           {/* Skin Profile & Preferences */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <div className="flex items-center gap-2 mb-3">
               <SlidersHorizontal size={14} className="text-accent" />
               <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
@@ -713,7 +713,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           </div>
 
           {/* Kin */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <Cat size={14} className="text-accent shrink-0" />
@@ -743,7 +743,7 @@ export default function SettingsModal({ isOpen, onClose }) {
 
           {/* Notifications */}
           {VAPID_PUBLIC_KEY && (
-            <div className="tk-card px-5 py-4">
+            <div className="py-5 border-t border-line first:border-t-0">
               <div className="flex items-center gap-2 mb-3">
                 <Bell size={14} className="text-accent" />
                 <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
@@ -796,7 +796,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           )}
 
           {/* Location */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <MapPin size={14} className="text-accent" />
@@ -879,7 +879,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           </div>
 
           {/* Privacy & Photo Retention */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-3">
               Photo Privacy
             </p>
@@ -923,7 +923,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           </div>
 
           {/* Quick Links */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-3">
               Quick Access
             </p>
@@ -1031,7 +1031,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           </div>
 
           {/* Danger Zone */}
-          <div className="tk-card px-5 py-4">
+          <div className="py-5 border-t border-line first:border-t-0">
             <p className="tk-text-micro font-semibold tracking-widest uppercase text-danger mb-1.5">
               Danger Zone
             </p>

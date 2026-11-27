@@ -14,7 +14,7 @@ import { retireActivePlan, refreshPlanFromProfile } from "@/app/lib/plan-actions
  * the rest of the plan to match (day and progress kept), start over from day 1,
  * or leave the plan as it is.
  */
-export default function SkinProfileEditor({ initial, hasProfile, hasPlan, lengthOnly = false }) {
+export default function SkinProfileEditor({ initial, hasProfile, hasPlan, lengthOnly = false, v2 = false }) {
   const router = useRouter();
   const [saved, setSaved] = useState(null); // { stopped }
   const [busy, setBusy] = useState("");
@@ -108,6 +108,7 @@ export default function SkinProfileEditor({ initial, hasProfile, hasPlan, length
       </div>
       <SkinQuestionnaire
         initial={initial}
+        v2={v2}
         finalLabel="Save my answers"
         startStep={lengthOnly ? "length" : null}
         onSubmit={async (payload) => {

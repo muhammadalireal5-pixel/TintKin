@@ -1,7 +1,8 @@
 import { getLatestData, getReportStatus } from "@/app/lib/actions";
 import { getActivePlan } from "@/app/lib/plan-actions";
-import PlanTodayCard from "@/app/plan/PlanTodayCard";
-import PlanBuilder from "@/app/plan/PlanBuilder";
+import WeekDots from "@/app/plan/WeekDots";
+import NextActionHero from "./NextActionHero";
+import BannerQueue from "./BannerQueue";
 import FirstWeekChecklist from "./FirstWeekChecklist";
 import AnnouncementModal from "./AnnouncementModal";
 import PlanLengthModal from "./PlanLengthModal";
@@ -13,26 +14,34 @@ import EmailVerificationBanner from "./EmailVerificationBanner";
 import ReportReadyPrompt from "./ReportReadyPrompt";
 import StreakPhotoBanner from "./StreakPhotoBanner";
 import TodayView from "./TodayView";
+import ReportStatusSeed from "./ReportStatusSeed";
 import MirrorCheck from "./MirrorCheck";
 import EarnedScanCard from "./EarnedScanCard";
 import ScanInvite from "./ScanInvite";
 import ProfileUpdateBanner from "./ProfileUpdateBanner";
+import ProfileV2Banner from "./ProfileV2Banner";
 import FreshnessPrompt from "./FreshnessPrompt";
 import { getFreshnessPrompt, answersFromLog } from "@/lib/checkin/freshness";
 import { buildSkinSummary } from "./skin-summary";
-import { EMAIL_VERIFICATION_ENABLED } from "@/app/lib/feature-flags";
+import { EMAIL_VERIFICATION_ENABLED, NEW_ONBOARDING_ENABLED } from "@/app/lib/feature-flags";
 
 export const dynamic = "force-dynamic";
 
 const DASHBOARD_SELFIE_LIMIT = 20;
 
 async function DashboardContent() {
-    const { user, latestSelfie, latestAnalyzedSelfie, allSelfies, realAge, weeklyAverage, todayRoutineLog, todayRoutine, achievementStats, activity, newlyUnlockedTitles, lifestyleLogs, mirror } = await getLatestData(null, { selfieLimit: DASHBOARD_SELFIE_LIMIT });
-    const [reportStatus, planRes] = await Promise.all([getReportStatus(), getActivePlan()]);
+    // Everything the page needs is requested at once; the user lookup is shared
+    // between the three through React's request cache.
+    const [latest, reportStatus, planRes] = await Promise.all([
+        getLatestData(null, { selfieLimit: DASHBOARD_SELFIE_LIMIT }),
+        getReportStatus(),
+        getActivePlan(),
+    ]);
+    const { user, latestSelfie, latestAnalyzedSelfie, allSelfies, realAge, weeklyAverage, todayRoutineLog, todayRoutine, achievementStats, activity, newlyUnlockedTitles, lifestyleLogs, mirror } = latest;
     const plan = planRes?.success ? planRes.plan : null;
 
     // Today's step counts come from the plan when there is one (not the scan).
-    const sourceData = { ...(latestAnalyzedSelfie || latestSelfie || {}), amRoutine: todayRoutine.am, pmRoutine: todayRoutine.pm };
+    const sourceData = { ...(latestAnalyzedSelfie || latestSelfie || {}), amRoutine: plan ? todayRoutine.am : [], pmRoutine: plan ? todayRoutine.pm : [] };
     const summary = buildSkinSummary({
         user,
         sourceData,
@@ -64,19 +73,20 @@ async function DashboardContent() {
           }
         : {};
 
-    const stepsLeft = Math.max(0, summary.plan.amTotal + summary.plan.pmTotal - summary.plan.amDone - summary.plan.pmDone);
     const sinceStart = plan && typeof plan.baseline?.overallScore === "number"
         ? { score: plan.baseline.overallScore }
         : null;
 
     // Accounts from before plans could run for months were never asked how long.
-    // A pop-up offers the upgrade; it never shows over the one-time "what's new" note.
+    // A pop-up offers the upgrade; `modal` below keeps it off the "what's new" note.
     const needsLength = Boolean(user?.skinProfile?.concerns?.length) && !user.skinProfile.planMonths;
     const firstWeekItems = plan && plan.day <= 14
         ? [
             { label: "Tell us about your skin", done: true },
             { label: "Get your 30-day plan", done: true },
             { label: "Tick your first routine step", done: (user?.routineDays || 0) > 0, href: "/routine", hint: "Tap a step on your plan once you have done it." },
+            { label: "Try a product check", done: (user?.badges || []).includes("ingredient_alchemist"), href: "/products", hint: "Snap a label to see if it fits your plan. Takes a minute." },
+            { label: "Ask Kin a question", done: (user?.badges || []).includes("kin_asked"), hint: "Tap Kin, then Ask Kin, and ask anything about your skin." },
             {
                 label: "Do your week-1 check-in",
                 done: plan.checkIns[0]?.status === "done",
@@ -88,36 +98,60 @@ async function DashboardContent() {
     // Gone for good once every step is ticked.
     const firstWeek = firstWeekItems && !firstWeekItems.every((i) => i.done) ? firstWeekItems : null;
 
+    // Modals never show together, and never over a banner.
+    const modal = shouldShowAnnouncement(user) ? "announcement" : needsLength ? "planLength" : null;
+
+    // One banner at a time. Eligible banners in priority order; BannerQueue shows
+    // the first one not dismissed on this device and the rest wait.
+    const locationEligible = !(user?.locationPromptDismissed || !user?.onboardingComplete || !user?.lastUploadDate || user?.location?.city || user?.location?.lat != null);
+    const bannerItems = modal ? [] : [
+        EMAIL_VERIFICATION_ENABLED && user?.emailVerified === false && { id: "email", node: <EmailVerificationBanner user={user} /> },
+        !hasProfile && { id: "profileUpdate", node: <ProfileUpdateBanner /> },
+        NEW_ONBOARDING_ENABLED && hasProfile && (user.profileVersion ?? 1) < 2 && { id: "profileV2", node: <ProfileV2Banner /> },
+        freshness && { id: "freshness", node: <FreshnessPrompt kind={freshness.kind} fields={freshness.fields} initial={freshnessInitial} /> },
+        locationEligible && { id: "location", node: <LocationPrompt user={user} /> },
+        reportStatus?.ready && { id: "report", node: <ReportReadyPrompt status={reportStatus} /> },
+        mirror?.earnedScan && { id: "earnedScan", node: <EarnedScanCard mirror={mirror} /> },
+        latestSelfie?.isAnalyzed === false && { id: "streakPhoto", node: <StreakPhotoBanner latestSelfie={latestSelfie} user={user} /> },
+    ].filter(Boolean);
+
+    const heroPlan = plan
+        ? {
+              expired: Boolean(plan.expired),
+              prompt: plan.prompt,
+              monthIndex: plan.monthIndex,
+              totalMonths: plan.totalMonths,
+              day: plan.day,
+              durationDays: plan.durationDays,
+              phaseName: plan.phase?.name || "",
+              am: { done: summary.plan.amDone, total: summary.plan.amTotal },
+              pm: { done: summary.plan.pmDone, total: summary.plan.pmTotal },
+          }
+        : null;
+    const stepsTotal = summary.plan.amTotal + summary.plan.pmTotal;
+    const weekData = activity ? { steps: activity.weekSteps, todayIndex: activity.weekTodayIndex } : null;
+
     return (
         <div className="tk-container pt-1 sm:pt-4 pb-10">
-            {shouldShowAnnouncement(user) && <AnnouncementModal id={CURRENT_ANNOUNCEMENT.id} />}
-            {needsLength && !shouldShowAnnouncement(user) && <PlanLengthModal />}
+            <ReportStatusSeed status={reportStatus} />
+            {modal === "announcement" && <AnnouncementModal id={CURRENT_ANNOUNCEMENT.id} />}
+            {modal === "planLength" && <PlanLengthModal />}
             <TodayView
                 data={summary}
                 sinceStart={sinceStart}
                 // Extras appear once the user has shown up a few times.
                 showLeaderboard={(user?.routineDays || 0) >= 3}
-                planCard={plan ? <PlanTodayCard plan={plan} stepsLeft={stepsLeft} stepsTotal={summary.plan.amTotal + summary.plan.pmTotal} week={activity ? { steps: activity.weekSteps, todayIndex: activity.weekTodayIndex } : null} /> : <PlanBuilder compact />}
-                // Sits below the skin card, which the Today/This week toggle controls.
-                afterPlan={
-                    <>
-                        {firstWeek && <FirstWeekChecklist items={firstWeek} />}
-                        {plan && <MirrorCheck initial={todayRoutineLog?.mirror ?? null} />}
-                    </>
-                }
-                banners={
-                    <>
-                        {!user?.skinProfile?.concerns?.length && <ProfileUpdateBanner />}
-                        {freshness && <FreshnessPrompt kind={freshness.kind} fields={freshness.fields} initial={freshnessInitial} />}
-                        {EMAIL_VERIFICATION_ENABLED && <EmailVerificationBanner user={user} />}
-                        <LocationPrompt user={user} />
-                        <ReportReadyPrompt status={reportStatus} />
-                        <EarnedScanCard mirror={mirror} />
-                        {latestSelfie?.isAnalyzed === false && (
-                            <StreakPhotoBanner latestSelfie={latestSelfie} user={user} />
-                        )}
-                    </>
-                }
+                banner={bannerItems.length > 0 ? <BannerQueue items={bannerItems} /> : null}
+                hero={<NextActionHero plan={heroPlan} />}
+                weekRow={plan && weekData && stepsTotal > 0 ? (
+                    <section aria-label="This week">
+                        <h3 className="text-[15px] font-semibold text-primary mb-3">This week</h3>
+                        <WeekDots week={weekData} stepsTotal={stepsTotal} />
+                    </section>
+                ) : null}
+                mirror={plan ? <MirrorCheck initial={todayRoutineLog?.mirror ?? null} /> : null}
+                checklist={firstWeek ? <FirstWeekChecklist items={firstWeek} /> : null}
+                focus={plan?.progress?.focus || null}
                 scanInvite={latestSelfie ? null : <ScanInvite />}
                 radar={sourceData.scores ? (
                     <ComponentErrorFallback title="Radar Chart">

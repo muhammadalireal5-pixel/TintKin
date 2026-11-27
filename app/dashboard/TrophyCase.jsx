@@ -15,6 +15,9 @@ import {
   Heart,
   Crown,
   Award,
+  Rocket,
+  MessageCircle,
+  ClipboardCheck,
   Lock,
   Download,
   X,
@@ -36,6 +39,9 @@ const ICON_MAP = {
   Heart,
   Crown,
   Award,
+  Rocket,
+  MessageCircle,
+  ClipboardCheck,
 };
 
 const emptySubscribe = () => () => {};

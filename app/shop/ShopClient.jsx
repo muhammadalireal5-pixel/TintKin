@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShoppingBag, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import PageHeader from "@/app/components/ui/PageHeader";
 import { useToast } from "@/app/components/ToastProvider";
 import { CREDIT_COST } from "@/lib/constants/credits";
@@ -16,7 +16,7 @@ function conversionLine(credits) {
 // Owns its own buy handler/loading state so the navigation side effect isn't
 // a callback closed over inside the parent's list .map() (the React Compiler
 // flags mutating window.location from a render-time list callback).
-function CreditPackCard({ pack }) {
+function CreditPackRow({ pack }) {
     const [isLoading, setIsLoading] = useState(false);
 
     const handleBuy = () => {
@@ -25,22 +25,19 @@ function CreditPackCard({ pack }) {
     };
 
     return (
-        <div className="tk-card p-4 sm:p-5 flex flex-col gap-3 tk-anim-2">
-            <div className="tk-icon-circle w-11 h-11">
-                <ShoppingBag size={20} className="text-accent" />
-            </div>
-            <div className="flex-1">
-                <h2 className="text-base sm:text-lg font-semibold text-primary leading-snug">{pack.label}</h2>
+        <li className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+                <h3 className="text-[15px] font-semibold text-primary leading-snug">{pack.label}</h3>
                 <p className="text-xs sm:text-sm text-muted mt-0.5">{pack.description || conversionLine(pack.credits)}</p>
             </div>
             <button
                 onClick={handleBuy}
                 disabled={!pack.polarProductId || isLoading}
-                className="tk-pill-btn tk-btn-primary w-full flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="tk-pill-btn tk-btn-soft shrink-0 min-h-11 px-5 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-                {isLoading ? "Redirecting…" : <>Buy <ArrowRight size={16} /></>}
+                {isLoading ? "Redirecting…" : <>Buy <ArrowRight size={16} aria-hidden="true" /></>}
             </button>
-        </div>
+        </li>
     );
 }
 
@@ -61,16 +58,9 @@ function CustomAmountCard({ pricePerCreditCents, minCustomCredits, maxCustomCred
     };
 
     return (
-        <div className="tk-card p-5 sm:p-6 tk-anim-2 border-2 border-dashed border-accent/30 col-span-2 md:col-span-3 lg:col-span-4">
-            <div className="flex items-center gap-4 mb-5">
-                <div className="tk-icon-circle w-11 h-11 shrink-0">
-                    <Sparkles size={20} className="text-accent" />
-                </div>
-                <div>
-                    <h2 className="text-lg font-semibold text-primary">Custom Amount</h2>
-                    <p className="text-sm text-muted">Pick exactly how many credits you need.</p>
-                </div>
-            </div>
+        <section className="tk-card p-5 sm:p-6" aria-label="Custom amount">
+            <h2 className="text-base font-semibold text-primary">Pick your own amount</h2>
+            <p className="text-sm text-muted mb-4">Choose exactly how many credits you need.</p>
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex items-center gap-2 shrink-0">
                     <input
@@ -79,8 +69,9 @@ function CustomAmountCard({ pricePerCreditCents, minCustomCredits, maxCustomCred
                         max={maxCustomCredits}
                         step={1}
                         value={credits}
+                        aria-label="Number of credits"
                         onChange={(e) => setCredits(clamp(Number(e.target.value)))}
-                        className="w-24 px-3 py-2 rounded-xl tk-input text-center font-medium"
+                        className="w-24 px-3 py-2 rounded-xl tk-input text-center font-medium text-base"
                     />
                     <span className="text-sm text-muted">credits</span>
                 </div>
@@ -90,15 +81,15 @@ function CustomAmountCard({ pricePerCreditCents, minCustomCredits, maxCustomCred
                 <button
                     onClick={handleBuy}
                     disabled={isLoading}
-                    className="tk-pill-btn tk-btn-primary shrink-0 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="tk-pill-btn tk-btn-primary shrink-0 min-h-11 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    {isLoading ? "Redirecting…" : <>Buy <ArrowRight size={16} /></>}
+                    {isLoading ? "Redirecting…" : <>Buy <ArrowRight size={16} aria-hidden="true" /></>}
                 </button>
             </div>
             <p className="text-xs text-muted mt-3">
                 {minCustomCredits}–{maxCustomCredits} credits per purchase. Final price is confirmed at checkout.
             </p>
-        </div>
+        </section>
     );
 }
 
@@ -121,34 +112,43 @@ export default function ShopClient({ creditBalance, packs, pricePerCreditCents, 
     const hasAnything = packs.length > 0 || customPurchaseEnabled;
 
     return (
-        <div className="tk-container py-6 sm:py-10">
+        <div className="tk-container py-6 sm:py-10 max-w-2xl">
             <PageHeader
-                eyebrow="Need more scans or simulations?"
-                title="Credit Shop"
-                subtitle={`Credits top up your plan's monthly allowance — ${CREDIT_COST.scan} credits per scan, ${CREDIT_COST.simulation} per simulation. Available on every plan, including Free.`}
+                title="Credit shop"
+                subtitle={`Credits top up your plan's monthly allowance: ${CREDIT_COST.scan} credits per scan, ${CREDIT_COST.simulation} per simulation. Available on every plan, including Free.`}
             />
 
-            <div className="tk-card p-4 sm:p-5 mb-5 flex items-center justify-between tk-anim-1">
-                <span className="tk-eyebrow">Your balance</span>
-                <span className="text-2xl font-semibold text-accent">{creditBalance} <span className="text-sm text-muted font-medium">credits</span></span>
-            </div>
+            <div className="tk-stack">
+                <section className="tk-hero p-6 tk-pop" aria-label="Your balance">
+                    <p className="relative text-xs font-semibold uppercase tracking-[0.08em] text-white/80">Your balance</p>
+                    <p className="relative mt-1 text-4xl font-semibold">{creditBalance} <span className="text-base font-medium text-white/80">credits</span></p>
+                    <p className="relative mt-1 text-sm text-white/85">{conversionLine(creditBalance)}</p>
+                </section>
 
-            {hasAnything ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                    {packs.map((pack) => (
-                        <CreditPackCard key={pack.id} pack={pack} />
-                    ))}
-                    {customPurchaseEnabled && (
-                        <CustomAmountCard
-                            pricePerCreditCents={pricePerCreditCents}
-                            minCustomCredits={minCustomCredits}
-                            maxCustomCredits={maxCustomCredits}
-                        />
-                    )}
-                </div>
-            ) : (
-                <p className="text-center text-sm text-muted">The shop isn&apos;t set up yet — check back soon.</p>
-            )}
+                {hasAnything ? (
+                    <>
+                        {packs.length > 0 && (
+                            <section className="tk-section" aria-label="Credit packs">
+                                <h2 className="tk-section-title">Credit packs</h2>
+                                <ul className="tk-rows">
+                                    {packs.map((pack) => (
+                                        <CreditPackRow key={pack.id} pack={pack} />
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                        {customPurchaseEnabled && (
+                            <CustomAmountCard
+                                pricePerCreditCents={pricePerCreditCents}
+                                minCustomCredits={minCustomCredits}
+                                maxCustomCredits={maxCustomCredits}
+                            />
+                        )}
+                    </>
+                ) : (
+                    <p className="text-sm text-muted">The shop isn&apos;t set up yet. Check back soon.</p>
+                )}
+            </div>
         </div>
     );
 }

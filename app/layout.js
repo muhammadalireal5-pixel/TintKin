@@ -4,6 +4,7 @@ import { Outfit, Playfair_Display } from "next/font/google";
 import { headers, cookies } from "next/headers";
 import { ToastProvider } from "./components/ToastProvider";
 import AppShell from "./components/AppShell";
+import CookieConsent from "./components/CookieConsent";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -15,7 +16,6 @@ const outfit = Outfit({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
 });
 
 export const viewport = {
@@ -137,6 +137,7 @@ export default async function RootLayout({ children }) {
         <AuthProvider>
           <ToastProvider>
             <AppShell initialAuthed={initialAuthed}>{children}</AppShell>
+            <CookieConsent />
 
             <script
               type="application/ld+json"

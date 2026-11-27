@@ -51,7 +51,7 @@ export default function NextPlanCard() {
   const consistency = review && review.observations.length > review.focus.length ? review.observations[review.observations.length - 1] : "";
 
   return (
-    <section className="tk-card p-5 sm:p-6 bg-accent-soft/40 border-accent/30" aria-label="Month review">
+    <section className="tk-card p-5 sm:p-6" aria-label="Month review">
       <div className="flex items-start gap-3">
         <span className="tk-icon-circle w-10 h-10 bg-paper shrink-0"><PartyPopper size={18} /></span>
         <div className="min-w-0">

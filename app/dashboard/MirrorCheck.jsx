@@ -14,11 +14,11 @@ const FACES = [
 ];
 
 const THANKS = {
-  1: "Thanks for telling me. Gentle care today, and we watch it together.",
-  2: "Noted. Small dips are normal, keep going.",
-  3: "Steady is good. Consistency is what moves the needle.",
-  4: "Love that. Keep doing what you're doing.",
-  5: "Glowing! If this keeps up, you'll earn a scan to measure it.",
+  1: "Logged. Keep care gentle today; your check-in will show if it continues.",
+  2: "Logged. Small dips are normal.",
+  3: "Logged. Steady is good.",
+  4: "Logged. A good day.",
+  5: "Logged. A few more days like this and you earn a scan to measure it.",
 };
 
 export default function MirrorCheck({ initial = null }) {
@@ -41,7 +41,7 @@ export default function MirrorCheck({ initial = null }) {
   };
 
   return (
-    <section className="tk-card p-4" aria-label="Mirror check">
+    <section aria-label="Mirror check">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold text-primary">How does your skin look today?</p>
         <p className="text-xs text-muted shrink-0">{value ? "Saved" : "One tap"}</p>

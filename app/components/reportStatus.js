@@ -28,6 +28,14 @@ export function refreshReportStatus() {
   return inflight;
 }
 
+/** Pages that already loaded the status on the server hand it over, so the shell skips its own request. */
+export function seedReportStatus(next) {
+  if (next && !status) {
+    status = next;
+    emit();
+  }
+}
+
 function subscribe(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);

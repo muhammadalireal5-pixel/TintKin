@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { SessionProvider, useSession, signOut } from "next-auth/react";
 
 const AuthContext = createContext({
@@ -13,6 +13,15 @@ export const useAuthContext = () => useContext(AuthContext);
 
 function InnerAuthProvider({ children }) {
   const { data: session, status } = useSession();
+
+  // If the session endpoint errors or hangs, Auth.js stays "loading" forever and every
+  // skeleton spins indefinitely. Give up after a few seconds and treat it as signed out.
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (status !== "loading") return;
+    const t = setTimeout(() => setTimedOut(true), 8000);
+    return () => clearTimeout(t);
+  }, [status]);
 
   const user = useMemo(() => {
     if (!session?.user) return null;
@@ -38,7 +47,7 @@ function InnerAuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
-        loading: status === "loading",
+        loading: status === "loading" && !timedOut,
         signOutUser,
       }}
     >

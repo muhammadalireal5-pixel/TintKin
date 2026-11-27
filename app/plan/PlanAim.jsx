@@ -6,11 +6,11 @@ const label = (f, n) => (f.scale === "rating" ? RATING_LABELS[n] : n ?? "—");
 export default function PlanAim({ progress }) {
   if (!progress?.focus?.length) return null;
   return (
-    <section className="tk-card p-4 sm:p-5" aria-label="Your aim this month">
-      <h2 className="text-[15px] font-semibold text-primary mb-1">Your aim this month</h2>
-      <ul className="divide-y divide-line">
+    <section className="tk-section" aria-label="Your aim this month">
+      <h2 className="tk-section-title">Your aim this month</h2>
+      <ul className="tk-rows">
         {progress.focus.map((f) => (
-          <li key={f.metric} className="flex items-baseline justify-between gap-3 py-2.5">
+          <li key={f.metric} className="flex items-baseline justify-between gap-3">
             <span className="text-sm text-primary truncate">{f.label}</span>
             <span className="text-sm text-muted whitespace-nowrap">
               {label(f, f.baseline)} <span aria-hidden="true">&rarr;</span> <span className="sr-only">aim </span><strong className="text-primary">{label(f, f.target)}</strong>
@@ -18,11 +18,9 @@ export default function PlanAim({ progress }) {
           </li>
         ))}
       </ul>
-      {progress.targetsReached ? (
-        <p className="mt-2 text-xs font-medium text-success">You have reached your aim. Lovely work.</p>
-      ) : (
-        <p className="mt-2 text-xs text-muted">Rate each area at your next check-in to track the move.</p>
-      )}
+      <p className={`text-xs ${progress.targetsReached ? "font-medium text-success" : "text-muted"}`}>
+        {progress.targetsReached ? "You have reached your aim." : "Rate each area at your next check-in to track the move."}
+      </p>
     </section>
   );
 }

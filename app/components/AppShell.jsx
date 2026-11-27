@@ -16,6 +16,8 @@ import ThemeToggle from "./ThemeToggle";
 import PageTransition from "./PageTransition";
 import Companion from "./companion/Companion";
 import FeedbackModal from "./companion/FeedbackModal";
+import KinChat from "./companion/KinChat";
+import CookieSettingsButton from "./CookieSettingsButton";
 import { TAB_ITEMS, SIDEBAR_GROUPS, isActivePath } from "./nav-items";
 
 /** Navigation stays usable while the current page loads. */
@@ -95,6 +97,7 @@ function PublicShell({ children }) {
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="text-sm text-muted hover:text-primary transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="text-sm text-muted hover:text-primary transition-colors">Terms of Service</Link>
+            <CookieSettingsButton className="text-sm text-muted hover:text-primary transition-colors" />
             <a href="mailto:muhammad0alire@gmail.com" className="text-sm text-muted hover:text-primary transition-colors">Contact</a>
           </div>
         </div>
@@ -171,6 +174,7 @@ function Sidebar({ user, reportReady, onOpenSettings }) {
       <div className="mt-3 flex justify-center gap-4 text-xs text-muted">
         <Link href="/privacy" className="hover:text-primary">Privacy</Link>
         <Link href="/terms" className="hover:text-primary">Terms</Link>
+        <CookieSettingsButton className="hover:text-primary" />
       </div>
     </aside>
   );
@@ -317,6 +321,7 @@ export default function AppShell({ initialAuthed = false, children }) {
       </div>
       {!focus && <BottomNav />}
       <Companion />
+      {!focus && <KinChat />}
       <FeedbackModal />
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </SettingsContext.Provider>

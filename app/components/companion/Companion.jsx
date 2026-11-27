@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { X, Camera, Sparkles, FileText, FlaskConical, ShoppingBag, Crown, Lightbulb, MessageSquareHeart } from "lucide-react";
+import { X, Camera, Sparkles, FileText, FlaskConical, ShoppingBag, Crown, Lightbulb, MessageSquareHeart, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthContext } from "@/app/context/AuthContext";
 import { getCompanionState } from "@/app/lib/actions";
-import { useCompanionPrefs, updateCompanionPrefs, isQuietNow } from "./store";
+import { useReportStatus } from "@/app/components/reportStatus";
+import { useCompanionPrefs, updateCompanionPrefs, isQuietNow, openKinChat } from "./store";
 import { pickMessage, nextTip, dayKeyNow, TOURS, pageGreeting } from "./brain";
 import { getPushAskStatus, enablePush } from "./push-client";
 import Typewriter, { typingDuration } from "./Typewriter";
@@ -24,10 +25,11 @@ const HIDDEN_PREFIXES = ["/admin", "/onboarding", "/progress"];
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
-// Kin never talks more than twice in a row unprompted. The count is per browser
-// session and resets when the person talks to Kin (taps it, asks for a tip, starts a tour).
+// Kin volunteers at most one line per browser session (warnings marked urgent
+// and one-time offers aside). The count resets when the person talks to Kin
+// (taps it, asks for a tip, starts a tour).
 const UNPROMPTED_KEY = "tk:kin-unprompted";
-const MAX_UNPROMPTED = 2;
+const MAX_UNPROMPTED = 1;
 const unprompted = {
   get() {
     try {
@@ -54,6 +56,7 @@ const unprompted = {
 
 // Quick-jump "weapon wheel" that fans out around Kin on tap.
 const WHEEL_ITEMS = [
+  { id: "ask", label: "Ask Kin", icon: MessageCircle, action: "chat" },
   { id: "scan", label: "Scan", icon: Camera, href: "/capture" },
   { id: "whatif", label: "What-If", icon: Sparkles, href: "/what-if" },
   { id: "reports", label: "Reports", icon: FileText, href: "/reports" },
@@ -128,6 +131,8 @@ export default function Companion() {
   const prefs = useCompanionPrefs();
 
   const [state, setState] = useState(null);
+  // Shared with the nav badge, so "report ready" is fetched once for the whole shell.
+  const reportStatus = useReportStatus(Boolean(user));
   const [pushCanAsk, setPushCanAsk] = useState(false);
   const [bubble, setBubble] = useState(null); // { id, text, cta?, tour? }
   const [tour, setTour] = useState(null); // { key, step }
@@ -220,8 +225,8 @@ export default function Companion() {
     if (!state) return state;
     const ask = prefs.pushAsk;
     const gapDays = ask?.last ? (Date.parse(dayKeyNow()) - Date.parse(ask.last)) / 86400000 : Infinity;
-    return { ...state, pushAskDue: pushCanAsk && (ask?.count || 0) < 3 && gapDays >= 4 };
-  }, [state, pushCanAsk, prefs.pushAsk]);
+    return { ...state, reportReady: Boolean(reportStatus?.ready), pushAskDue: pushCanAsk && (ask?.count || 0) < 3 && gapDays >= 4 };
+  }, [state, reportStatus, pushCanAsk, prefs.pushAsk]);
 
   /* ── lottie ───────────────────────────────────────────────────────── */
   const play = useCallback(() => {
@@ -301,9 +306,9 @@ export default function Companion() {
     play();
   }, [play]);
 
-  // Hello: only after a scan, on the home screen (once a day) and in onboarding.
+  // The only arrival line: after a first scan, on the home screen. No greetings otherwise.
   useEffect(() => {
-    if (!visible) return undefined;
+    if (!visible || pathname !== "/dashboard") return undefined;
     const t = window.setTimeout(() => {
       const cur = live.current;
       if (cur.tour || cur.wheel || cur.bubble) return;
@@ -314,15 +319,9 @@ export default function Companion() {
       } catch {
         // storage blocked: skip the scan-complete line
       }
-      const today = dayKeyNow();
-      const greetKey = `greet-${pathname}`;
-      if (!justScanned && (isQuietNow(cur.prefs) || cur.prefs.seen?.[greetKey] === today)) return;
-      if (!justScanned && unprompted.get() >= MAX_UNPROMPTED) return;
-      const text = pageGreeting(pathname, { hour: new Date().getHours(), name: cur.name, justScanned });
-      if (!text) return;
-      say(text);
-      if (!justScanned) unprompted.bump();
-      updateCompanionPrefs((p) => ({ seen: { ...p.seen, [greetKey]: today } }));
+      if (!justScanned) return;
+      const text = pageGreeting(pathname, { name: cur.name, justScanned });
+      if (text) say(text);
     }, 900);
     return () => window.clearTimeout(t);
   }, [visible, pathname, say]);
@@ -354,7 +353,6 @@ export default function Companion() {
     if (!visible || !state || tour || bubble || wheel) return undefined;
     const timer = window.setTimeout(() => {
       // Unprompted nudges respect quiet hours; the first-scan offer and tours are exempt.
-      if (unprompted.get() >= MAX_UNPROMPTED) return;
       const quiet = isQuietNow(live.current.prefs);
       const msg = pickMessage({
         state: askState,
@@ -364,10 +362,11 @@ export default function Companion() {
         tours: seenTours,
         today: dayKeyNow(),
       });
-      if (msg && (!quiet || msg.tour)) {
-        show(msg);
-        unprompted.bump();
-      }
+      if (!msg || (quiet && !msg.tour)) return;
+      // Over the cap only a warning (or a tour offer) may still speak.
+      if (unprompted.get() >= MAX_UNPROMPTED && !msg.urgent && !msg.tour) return;
+      show(msg);
+      unprompted.bump();
     }, 4000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -505,6 +504,7 @@ export default function Companion() {
     if (item.href) router.push(item.href);
     else if (item.action === "feedback") openFeedback();
     else if (item.action === "tip") showTip();
+    else if (item.action === "chat") openKinChat();
   };
 
   const onKeyDown = (e) => {
@@ -664,10 +664,10 @@ export default function Companion() {
                       setBubble(null);
                       const result = await enablePush();
                       setPushCanAsk(false);
-                      if (result === "enabled") say("Lovely! I'll send a gentle nudge now and then.", true);
+                      if (result === "enabled") say("Reminders are on. A couple a day at most.", true);
                       else if (result === "denied") {
                         updateCompanionPrefs({ pushAsk: { count: 3, last: dayKeyNow() } });
-                        say("No problem. You can turn reminders on in Settings anytime.", true);
+                        say("Okay. You can turn reminders on in Settings anytime.", true);
                       }
                       return;
                     }
@@ -712,7 +712,7 @@ export default function Companion() {
       <div
         role="button"
         tabIndex={0}
-        aria-label="Kin, your skin companion. Tap to open quick links, double tap to send feedback, drag to move."
+        aria-label="Kin, your skin companion. Tap to open quick links and Ask Kin, double tap to send feedback, drag to move."
         aria-expanded={Boolean(wheel)}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

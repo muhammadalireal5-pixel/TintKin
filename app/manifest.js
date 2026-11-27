@@ -18,6 +18,12 @@ export default function manifest() {
         sizes: "512x512",
         type: "image/png",
       },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+    shortcuts: [
+      { name: "Today", short_name: "Today", url: "/dashboard", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
+      { name: "Product check", short_name: "Products", url: "/products", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
+      { name: "Ask Kin", short_name: "Ask Kin", url: "/dashboard?ask=kin", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
     ],
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useReducer } from "react";
 import { useRouter } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,6 +17,7 @@ import Link from "next/link";
 import PageHeader from "@/app/components/ui/PageHeader";
 import { measureImageQuality } from "./measure-image";
 import { describeIssues } from "@/lib/utils/image-quality";
+import { captureReducer, initialState, PHASE, isBusy, scanStageOf } from "./capture-machine";
 
 export default function CaptureClient({ precheckPromise, quotasPromise, planSetup = false }) {
     const router = useRouter();
@@ -24,25 +25,26 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
     const cameraInputRef = useRef(null);
     const galleryInputRef = useRef(null);
 
-    const [status, setStatus] = useState(null);
-    const [loading, setLoading] = useState(false);
+    // The photo flow is one state machine (capture-machine.js): idle, cropping,
+    // preview, checking, uploading, analyzing, done. Everything below that
+    // used to be its own boolean is derived from `phase`.
+    const [cap, dispatch] = useReducer(captureReducer, initialState);
+    const { phase, rawImage, rawFile, preview, flipped, error, doneMessage } = cap;
+    const loading = isBusy(phase);
+    const scanStage = scanStageOf(phase);
+    const isCropping = phase === PHASE.CROPPING;
+    const showProgress = phase === PHASE.UPLOADING || phase === PHASE.ANALYZING;
+
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
-    const [preview, setPreview] = useState(null);
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [rawImage, setRawImage] = useState(null);
-    const [rawFile, setRawFile] = useState(null);
-    const [isCropping, setIsCropping] = useState(false);
-    const [isFlipped, setIsFlipped] = useState(false);
     const [quotas, setQuotas] = useState(null);
     const [quotasLoaded, setQuotasLoaded] = useState(false);
-    const [showConsent, setShowConsent] = useState(false);
-    const [savingConsent, setSavingConsent] = useState(false);
+    // The consent prompt is its own small machine: closed -> open -> saving -> closed.
+    const [consent, setConsent] = useState("closed");
     // Server Component kicks this fetch off at request time (before the JS
     // bundle even downloads), so by the time hydration finishes and a click
     // is possible, it has almost always already resolved — see the fallback
     // await in handleActionClick for the rare case it hasn't.
     const [precheck, setPrecheck] = useState(null);
-    const [scanStage, setScanStage] = useState(null); // null | 'upload' | 'analyze' | 'done'
     const pendingActionType = useRef(null);
     const browserQuotasLoaded = useRef(false);
 
@@ -55,12 +57,12 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
     ];
 
     useEffect(() => {
-        if (!loading || status?.type !== "info") return;
+        if (!showProgress) return;
         const interval = setInterval(() => {
             setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
         }, 2500);
         return () => clearInterval(interval);
-    }, [loading, status?.type, loadingTexts.length]);
+    }, [showProgress, loadingTexts.length]);
 
     const openPicker = (type) => {
         if (type === 'camera') cameraInputRef.current?.click();
@@ -91,27 +93,29 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
         }
         if (result.needsConsent) {
             pendingActionType.current = type;
-            setShowConsent(true);
+            setConsent("open");
             return;
         }
         openPicker(type);
     };
 
     const handleConsentAccept = async (photoPrivacy) => {
-        setSavingConsent(true);
+        setConsent("saving");
         try {
             const res = await acceptScanConsent(photoPrivacy);
             if (res.success) {
-                setShowConsent(false);
+                setConsent("closed");
                 setPrecheck((prev) => prev ? { ...prev, needsConsent: false } : prev);
                 const type = pendingActionType.current;
                 pendingActionType.current = null;
                 openPicker(type || 'gallery');
             } else {
+                setConsent("open");
                 showToast({ type: "error", title: "Couldn't save", message: res.error || "Please try again." });
             }
-        } finally {
-            setSavingConsent(false);
+        } catch {
+            setConsent("open");
+            showToast({ type: "error", title: "Couldn't save", message: "Please try again." });
         }
     };
 
@@ -152,71 +156,68 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
     }, []);
 
     const uploadToCloudinary = async (file) => {
-        const res = await uploadSelfie(file, { flip: isFlipped });
+        const res = await uploadSelfie(file, { flip: flipped });
         if (!res.success) throw new Error(res.error || "Upload failed");
 
         return res.url;
     };
 
-    const clearRawImage = () => {
+    const revokeRaw = () => {
         if (rawImage) URL.revokeObjectURL(rawImage);
-        setRawImage(null);
-        setRawFile(null);
+    };
+
+    const resetPhoto = () => {
+        revokeRaw();
+        dispatch({ type: "reset" });
     };
 
     const handleFile = (e) => {
         const file = e.target.files?.[0];
-        if (!file) return;
-
-        if (rawImage) URL.revokeObjectURL(rawImage);
-        const url = URL.createObjectURL(file);
-        setRawFile(file);
-        setRawImage(url);
-        setIsCropping(true);
-        setIsFlipped(false);
-        setStatus(null);
         e.target.value = "";
+        if (!file) return;
+        // The machine only accepts a new photo while idle or on the preview.
+        if (phase !== PHASE.IDLE && phase !== PHASE.PREVIEW) return;
+        revokeRaw();
+        dispatch({ type: "pick", url: URL.createObjectURL(file), file });
     };
 
     const handleCropComplete = (croppedFile, croppedUrl) => {
-        setSelectedFile(croppedFile);
-        setPreview(croppedUrl);
-        setIsCropping(false);
+        dispatch({ type: "cropDone", file: croppedFile, url: croppedUrl });
     };
 
     const handleCropCancel = () => {
-        if (preview && selectedFile) {
-            setIsCropping(false);
-        } else {
-            setRawImage(null);
-            setRawFile(null);
-            setPreview(null);
-            setSelectedFile(null);
-            setIsCropping(false);
-        }
+        // With no earlier photo to go back to, the picked one is discarded.
+        if (!(preview && cap.file)) revokeRaw();
+        dispatch({ type: "cropCancel" });
     };
 
     const confirmUpload = async () => {
-        if (!selectedFile) return;
-        const quality = await measureImageQuality(selectedFile);
+        if (phase !== PHASE.PREVIEW || !cap.file) return;
+        const file = cap.file;
+        dispatch({ type: "analyze" }); // from here a second tap is ignored
+
+        let quality = null;
+        try {
+            quality = await measureImageQuality(file);
+        } catch {
+            // The check is advisory: a failure to measure must not block the scan.
+        }
         if (quality?.verdict === "retake") {
-            setStatus({ type: "error", msg: `${describeIssues(quality.issues)} Please retake it facing a window or soft, even light, with your whole face in focus.` });
+            dispatch({ type: "rejected", message: `${describeIssues(quality.issues)} Please retake it facing a window or soft, even light, with your whole face in focus.` });
             return;
         }
-        setLoading(true);
-        setScanStage("upload");
-        setStatus({ type: "info", msg: "Uploading photo…" });
+        dispatch({ type: "uploadStart" });
 
         try {
-            const imgUrl = await uploadToCloudinary(selectedFile);
-            setScanStage("analyze");
-            setStatus({ type: "info", msg: "Analysing your skin… (3–5s)" });
+            const imgUrl = await uploadToCloudinary(file);
+            dispatch({ type: "uploaded" });
 
             const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
             const res = await analyzeAndSaveSelfie(imgUrl, tz, quality && { verdict: quality.verdict, issues: quality.issues, metrics: quality.metrics });
 
             if (res.success) {
-                setScanStage("done");
+                // A completed check-in lands on the plan, where the coach reviews it.
+                dispatch({ type: "succeeded", message: res.checkInCompleted ? "Check-in done! Opening your plan…" : "Done! Opening your journal…" });
                 const refreshed = [];
                 if (res.habitsChanged) refreshed.push("habits");
                 if (res.workoutChanged) refreshed.push("facial workout");
@@ -249,22 +250,16 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                     });
                 }
 
-                // A completed check-in lands on the plan, where the coach reviews it.
-                setStatus({ type: "success", msg: res.checkInCompleted ? "Check-in done! Opening your plan…" : "Done! Opening your journal…" });
                 setTimeout(() => {
                   try { window.sessionStorage.setItem("tk:justScanned", "1"); } catch {}
                   router.push(planSetup ? "/welcome" : res.checkInCompleted ? "/routine" : "/dashboard");
                 }, 800);
             } else {
-                setStatus({ type: "error", msg: `Oops: ${res.message || res.error}` });
-                setScanStage(null);
-                setLoading(false);
+                dispatch({ type: "failed", message: `Oops: ${res.message || res.error}` });
             }
         } catch (err) {
             Sentry.captureException(err, { tags: { scope: "capture-confirm-upload-unexpected" } });
-            setStatus({ type: "error", msg: "Upload failed. Please try again." });
-            setScanStage(null);
-            setLoading(false);
+            dispatch({ type: "failed", message: "Upload failed. Please try again." });
         }
     };
 
@@ -303,8 +298,7 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
             />
 
             <PageHeader
-                eyebrow="Scan"
-                title="Today's Entry"
+                title="Today's check-in"
                 subtitle="A clear, front-facing photo in good lighting gives the best results."
             />
 
@@ -326,7 +320,7 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                                     src={preview}
                                     alt="Your selfie preview"
                                     className="preview-img"
-                                    style={{ transform: isFlipped ? 'scaleX(-1)' : 'none' }}
+                                    style={{ transform: flipped ? 'scaleX(-1)' : 'none' }}
                                 />
                                 {loading && (
                                     <div className="preview-overlay">
@@ -345,14 +339,14 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                                 <div className="preview-actions flex gap-2 mt-4 w-full">
                                     <button
                                         className="cta-btn cta-secondary flex-1 justify-center text-sm"
-                                        onClick={() => setIsFlipped(!isFlipped)}
+                                        onClick={() => dispatch({ type: "flip" })}
                                         title="Mirror photo"
                                     >
                                         Flip <FlipHorizontal size={16} className="ml-1" />
                                     </button>
                                     <button
                                         className="cta-btn cta-secondary flex-1 justify-center text-sm"
-                                        onClick={() => setIsCropping(true)}
+                                        onClick={() => dispatch({ type: "recrop" })}
                                         title="Adjust face framing"
                                     >
                                         Crop <Crop size={16} className="ml-1" />
@@ -360,12 +354,13 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                                     <button
                                         className="cta-btn cta-primary flex-[2] justify-center"
                                         onClick={confirmUpload}
+                                        disabled={phase === PHASE.CHECKING}
                                     >
                                         Analyze
                                     </button>
                                     <button
                                         className="cta-btn cta-secondary cta-cancel justify-center"
-                                        onClick={() => { setPreview(null); setSelectedFile(null); clearRawImage(); }}
+                                        onClick={resetPhoto}
                                         aria-label="Cancel"
                                     >
                                         <X size={20} />
@@ -431,7 +426,7 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                         </div>
                     )}
 
-                    {status && status.type === "info" && loading ? (
+                    {showProgress ? (
                         <div className="scan-progress">
                             <div className="scan-progress-track">
                                 <div className={`scan-progress-fill scan-progress-${scanStage || "upload"}`} />
@@ -463,23 +458,17 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                                 </div>
                             </div>
                         </div>
-                    ) : status && (
-                        <div className={`status-pill status-${status.type}`}>
-                            {status.type === "success" && <CheckCircle2 size={16} />}
-                            {status.type === "error" && <AlertCircle size={16} />}
-                            {status.msg}
+                    ) : (error || (phase === PHASE.DONE && doneMessage)) && (
+                        <div className={`status-pill status-${error ? "error" : "success"}`}>
+                            {error ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+                            {error || doneMessage}
                         </div>
                     )}
 
                     {preview && !loading && !isCropping && (
                         <button
                             className="retake-btn flex items-center justify-center w-full mt-2"
-                            onClick={() => {
-                                setPreview(null);
-                                setSelectedFile(null);
-                                clearRawImage();
-                                setStatus(null);
-                            }}
+                            onClick={resetPhoto}
                         >
                             <ArrowLeft size={14} className="mr-1" /> Try a different photo
                         </button>
@@ -505,23 +494,19 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                         {stageIdle && <span className="tk-chip">Takes ~5 seconds</span>}
                     </div>
 
-                    <p className="tk-eyebrow mt-5 mb-3">For the best scan</p>
+                    <p className="tk-section-title mt-5 mb-3">For the best scan</p>
                     <div className="capture-tips">
                         {tips.map(({ icon: Icon, title, body }) => (
-                            <div key={title} className="tk-tile p-3.5 capture-tip">
-                                <span className="tk-icon-circle w-9 h-9 mb-2.5">
-                                    <Icon size={17} strokeWidth={2} />
-                                </span>
+                            <div key={title} className="capture-tip">
+                                <Icon size={18} strokeWidth={2} className="text-accent mb-1.5" aria-hidden="true" />
                                 <p className="text-sm font-semibold text-primary leading-tight">{title}</p>
                                 <p className="text-xs text-muted mt-1 leading-snug">{body}</p>
                             </div>
                         ))}
                     </div>
 
-                    <div className="tk-card-flat p-4 mt-4 flex items-start gap-3">
-                        <span className="tk-icon-circle w-9 h-9">
-                            <Lock size={16} />
-                        </span>
+                    <div className="pt-4 mt-4 border-t border-line flex items-start gap-3">
+                        <Lock size={16} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
                         <p className="text-xs text-muted leading-relaxed">
                             Your photo is used only to analyze your skin. You choose whether it is stored or deleted right after, and can change this any time in Settings.
                         </p>
@@ -902,9 +887,9 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                 }
             `}</style>
             <ScanConsentModal
-                isOpen={showConsent}
+                isOpen={consent !== "closed"}
                 onAccept={handleConsentAccept}
-                submitting={savingConsent}
+                submitting={consent === "saving"}
             />
         </div>
     );

@@ -7,7 +7,7 @@ export default function ReportReadyPrompt({ status }) {
   if (!status?.ready) return null;
 
   return (
-    <div className="tk-card mb-6 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 !bg-accent-soft tk-anim-1">
+    <div className="tk-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 !bg-accent-soft tk-anim-1">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <div className="relative tk-icon-circle bg-surface w-11 h-11 flex items-center justify-center shrink-0">
           <FileText size={20} className="text-accent" />

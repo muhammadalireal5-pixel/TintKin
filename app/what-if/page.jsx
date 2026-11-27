@@ -311,26 +311,25 @@ export default function WhatIfPage() {
       <div className="relative z-10">
 
         <PageHeader
-          eyebrow="Simulator"
-          title="Product What-If"
-          subtitle="Choose from your personalized recommended products to visualize future skin improvements."
+          title="Product what-if"
+          subtitle="Pick a recommended product and preview how your skin could look with it."
         />
 
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 items-start">
         <div className="min-w-0">
 
         {(!hasSelfie || customImageUrl) ? (
-          <div className="tk-anim-2 tk-card p-8 rounded-3xl mb-10 text-center border border-line">
-            <p className="text-primary font-medium text-lg mb-1">
+          <div className="tk-anim-2 tk-hero p-7 sm:p-8 mb-8 text-center">
+            <p className="relative font-semibold text-lg mb-1">
               {customImageUrl ? "Photo Ready for Simulation" : "Photo Required for AI Visuals"}
             </p>
-            <p className="text-muted text-sm mb-5 max-w-md mx-auto">
+            <p className="relative text-white/85 text-sm mb-5 max-w-md mx-auto">
               {customImageUrl ? "You've successfully added a photo for this simulation." : "Take or upload a photo to visualize skin improvements."}
             </p>
             
             {!customImageUrl && (
               <div className="flex flex-col sm:flex-row justify-center gap-3">
-                <label className="tk-pill-btn tk-btn-primary inline-flex items-center gap-2 cursor-pointer opacity-90 hover:opacity-100">
+                <label className="tk-hero-btn relative cursor-pointer">
                   {customImageUploading ? "Uploading..." : "Take / Upload Photo"}
                   <input 
                     type="file" 
@@ -347,14 +346,14 @@ export default function WhatIfPage() {
             {customImageUrl && (
               <button 
                 onClick={() => setCustomImageUrl(null)} 
-                className="text-xs text-muted hover:text-primary transition-colors underline underline-offset-2"
+                className="relative text-xs text-white/85 hover:text-white transition-colors underline underline-offset-2"
               >
                 Use a different photo
               </button>
             )}
           </div>
         ) : (
-          <div className="tk-anim-2 tk-card p-6 rounded-3xl mb-10 flex flex-col sm:flex-row items-center justify-between gap-4 border border-line">
+          <div className="tk-anim-2 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-line">
             <div className="text-center sm:text-left">
               <p className="text-primary font-medium text-sm">Using your latest saved journal photo</p>
               <p className="text-xs text-muted">Simulations will run on your baseline selfie.</p>
@@ -373,10 +372,10 @@ export default function WhatIfPage() {
         )}
 
         {/* Step 1: Comparison Mode */}
-        <div className="tk-card p-6 sm:p-8 rounded-3xl mb-8 tk-anim-2">
+        <div className="mb-8 tk-anim-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <label className="block text-xs font-semibold uppercase tracking-widest text-muted">
-              Step 1: Choose Simulation Comparison Mode
+            <label className="tk-section-title">
+              Step 1: Choose comparison mode
             </label>
             <span className="tk-text-micro text-muted">Select how you want to evaluate formulas</span>
           </div>

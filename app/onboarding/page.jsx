@@ -1,19 +1,6 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { completeOnboarding } from "@/app/lib/actions";
-import SkinQuestionnaire from "@/app/components/SkinQuestionnaire";
+import OnboardingFlow from "@/app/components/OnboardingFlow";
+import { NEW_ONBOARDING_ENABLED } from "@/app/lib/feature-flags";
 
 export default function OnboardingPage() {
-  const router = useRouter();
-  return (
-    <SkinQuestionnaire
-      fit
-      onSubmit={async (payload) => {
-        const res = await completeOnboarding(payload);
-        if (res.success) router.replace("/welcome");
-        return res;
-      }}
-    />
-  );
+  return <OnboardingFlow authed v2={NEW_ONBOARDING_ENABLED} />;
 }

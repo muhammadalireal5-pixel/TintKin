@@ -19,14 +19,14 @@ export default function PickedForYou({ products }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tk-card w-full flex items-center gap-3 p-4 text-left hover:border-accent/40 transition-colors"
+        className="w-full flex items-center gap-3 py-2 text-left rounded-xl hover:bg-blush/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <span className="tk-icon-circle w-10 h-10"><Sparkles size={18} /></span>
+        <Sparkles size={18} className="text-accent shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-primary">Picked for your skin</span>
+          <span className="block text-sm font-semibold text-primary">Picked for your skin</span>
           <span className="block text-xs text-muted">{n} {n === 1 ? "product" : "products"} matched to your profile</span>
         </span>
-        <ChevronRight size={18} className="text-muted shrink-0" />
+        <ChevronRight size={18} className="text-muted shrink-0" aria-hidden="true" />
       </button>
 
       <AnimatedModal isOpen={open} onClose={() => setOpen(false)} size="md" ariaLabel="Picked for your skin" panelClassName="p-5">

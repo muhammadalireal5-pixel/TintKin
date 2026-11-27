@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSkinProfileForEdit } from "@/app/lib/actions";
 import { getActivePlan } from "@/app/lib/plan-actions";
+import { NEW_ONBOARDING_ENABLED } from "@/app/lib/feature-flags";
 import SkinProfileEditor from "./SkinProfileEditor";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export default async function SkinProfilePage({ searchParams }) {
       hasProfile={res.hasProfile}
       hasPlan={Boolean(planRes?.success && planRes.plan)}
       lengthOnly={step === "length" && res.hasProfile}
+      v2={NEW_ONBOARDING_ENABLED}
     />
   );
 }

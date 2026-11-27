@@ -1,6 +1,7 @@
 import { verifyAdminOwner } from "@/app/lib/admin-auth";
 import { connectDb, User } from "@/app/lib/mongoose";
 import { ALLOWED_ADMIN_TIERS, ACTIVE_SUBSCRIPTION_TIERS } from "@/lib/constants/tiers";
+import { manualTierFields } from "@/lib/billing/subscription";
 import mongoose from "mongoose";
 
 export async function PATCH(request, { params }) {
@@ -23,16 +24,12 @@ export async function PATCH(request, { params }) {
 
     await connectDb();
 
-    const update = {
-      tier,
-    };
+    const update = manualTierFields(tier);
 
     if (ACTIVE_SUBSCRIPTION_TIERS.includes(tier)) {
-      update.isSubscribed = true;
       update.subscribedAt = new Date();
       update.currentPeriodStart = new Date();
     } else {
-      update.isSubscribed = false;
       update.subscribedAt = null;
     }
 

@@ -45,7 +45,7 @@ export default function RatingsForm({ plan, title = "How does your skin feel tod
   };
 
   return (
-    <section className="tk-card p-5 sm:p-6 border-accent/40 bg-accent-soft/40" aria-label="Check-in">
+    <section className="tk-card p-5 sm:p-6" aria-label="Check-in">
       <div className="flex items-center gap-3">
         <span className="tk-icon-circle w-11 h-11 bg-paper"><HeartHandshake size={20} /></span>
         <div className="min-w-0">

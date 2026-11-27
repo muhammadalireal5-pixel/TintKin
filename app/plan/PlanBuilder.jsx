@@ -1,63 +1,43 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Loader2, Sparkles, RotateCw } from "lucide-react";
-import { ensurePlan } from "@/app/lib/plan-actions";
+import Link from "next/link";
+import { Sparkles, Sun, Moon } from "lucide-react";
 
 /**
- * Builds the user's first plan from their skin profile (no scan needed), then
- * refreshes the server-rendered page. Used wherever a user has no plan yet
- * (every existing account the first time they open the app after this ships).
+ * Shown wherever a plan would be but the person has not built one yet.
+ * It never builds anything by itself: the plan is made on /welcome, after the
+ * person chooses (selfie or not), so nobody lands on a plan they did not ask for.
+ * It is the screen's single hero: a skeleton of what is coming plus one button.
  */
 export default function PlanBuilder({ compact = false }) {
-  const router = useRouter();
-  const started = useRef(false);
-  const [state, setState] = useState("building"); // building | error
-  const [message, setMessage] = useState("");
-
-  const build = async () => {
-    setState("building");
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const res = await ensurePlan(tz);
-    if (!res?.success) {
-      setMessage(res?.error || "We couldn't build your plan just now.");
-      setState("error");
-    } else {
-      router.refresh();
-    }
-  };
-
-  useEffect(() => {
-    // Strict Mode runs effects twice in development; one build is enough.
-    if (started.current) return;
-    started.current = true;
-    build();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
-    <section className={`tk-card ${compact ? "p-4 sm:p-5" : "p-6 sm:p-8"} text-center`} role="status" aria-live="polite" aria-label="Your plan">
-      <span className="tk-icon-circle w-12 h-12 mx-auto">
-        {state === "building" ? <Loader2 size={22} className="animate-spin" /> : <Sparkles size={22} />}
-      </span>
-      {state === "building" && (
-        <>
-          <h2 className="text-lg font-semibold text-primary mt-4">Building your 30-day plan</h2>
-          <p className="text-sm text-muted mt-1 max-w-sm mx-auto">
-            Choosing the steps that fit your skin, your goals and your routine. This takes a few seconds.
-          </p>
-        </>
-      )}
-      {state === "error" && (
-        <>
-          <h2 className="text-lg font-semibold text-primary mt-4">Your plan isn&apos;t ready yet</h2>
-          <p className="text-sm text-muted mt-1 max-w-sm mx-auto">{message}</p>
-          <button type="button" onClick={build} className="tk-pill-btn tk-btn-primary mt-4 px-6">
-            <RotateCw size={15} /> Try again
-          </button>
-        </>
-      )}
+    <section className={`tk-hero ${compact ? "p-5" : "p-6 sm:p-8"}`} aria-label="Your plan">
+      <div className="relative z-10 max-w-lg">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/80">
+          <Sparkles size={14} aria-hidden="true" /> Your plan
+        </span>
+        <h2 className="text-2xl sm:text-3xl font-semibold mt-2 leading-snug">Build your plan first</h2>
+        <p className="text-sm text-white/85 mt-1.5">
+          Your morning and evening steps, check-ins and progress appear here once it is built. It takes a few seconds.
+        </p>
+
+        {/* Skeleton of what is coming, so the page is not blank. */}
+        <div className="mt-5 grid grid-cols-2 gap-5" aria-hidden="true">
+          {[{ Icon: Sun, label: "Morning" }, { Icon: Moon, label: "Evening" }].map(({ Icon, label }) => (
+            <div key={label}>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-white/80"><Icon size={13} /> {label}</p>
+              <div className="mt-2 space-y-2">
+                {["w-full", "w-4/5", "w-3/5"].map((w) => (
+                  <div key={w} className="flex items-center gap-2">
+                    <span className="w-3.5 h-3.5 rounded-full border-2 border-white/40 shrink-0" />
+                    <span className={`h-2 rounded-full bg-white/25 ${w}`} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <Link href="/welcome" className="tk-hero-btn mt-6 w-full sm:w-auto">Build my plan</Link>
+      </div>
     </section>
   );
 }

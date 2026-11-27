@@ -12,11 +12,14 @@ const protectedUserPaths = [
   "/welcome",
   "/share",
   "/leaderboard",
+  "/products",
+  "/reports",
 ];
 
 const authPaths = [
   "/sign-in",
   "/sign-up",
+  "/start",
 ];
 
 function buildCsp(nonce) {

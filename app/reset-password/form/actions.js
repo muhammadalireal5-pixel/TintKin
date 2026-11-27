@@ -16,9 +16,9 @@ export async function submitNewPassword(newPassword) {
     return { success: false, error: "Invalid password." };
   }
 
-  // NIST 800-63B compliant: minimum 12 characters
-  if (newPassword.length < 12) {
-    return { success: false, error: "Password must be at least 12 characters long." };
+  // NIST 800-63B compliant: minimum 8 characters
+  if (newPassword.length < 8) {
+    return { success: false, error: "Password must be at least 8 characters long." };
   }
 
   try {

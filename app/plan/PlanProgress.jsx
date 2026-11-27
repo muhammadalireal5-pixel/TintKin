@@ -1,4 +1,3 @@
-import { Target } from "lucide-react";
 import { RATING_LABELS } from "@/lib/constants/profile";
 
 function Change({ delta, unit = "" }) {
@@ -96,15 +95,14 @@ export default function PlanProgress({ progress, compact = false, dense = false 
   if (!progress?.focus?.length) return null;
   if (compact) return <CompactProgress progress={progress} />;
   return (
-    <section className={compact ? "" : "tk-card p-5 sm:p-6"} aria-label="Your aim this month">
+    <section className={compact ? "" : "tk-section"} aria-label="Your aim this month">
       {!compact && (
-        <h2 className="flex items-center gap-2 text-base font-semibold text-primary mb-1">
-          <span className="tk-icon-circle w-8 h-8"><Target size={16} /></span>
+        <h2 className="tk-section-title">
           Your aim this month
         </h2>
       )}
       {!compact && (
-        <p className="text-sm text-muted mb-4">
+        <p className="text-sm text-muted">
           Your own rating of each area, from Struggling to Great. Filled blocks are where you are now, the dashed block is this month&apos;s aim, and the dot is where you started.
         </p>
       )}

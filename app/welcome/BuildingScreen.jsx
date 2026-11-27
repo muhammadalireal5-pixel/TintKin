@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, RotateCw } from "lucide-react";
 import KinAvatar from "@/app/components/companion/KinAvatar";
+import JourneyProgress, { JOURNEY } from "@/app/components/JourneyProgress";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
 
@@ -65,21 +66,19 @@ export default function BuildingScreen({ profile, ready, error, onRetry, onDone 
   }, [typedAll, ready, onDone]);
 
   return (
-    <section className="tk-card overflow-hidden tk-anim-1" role="status" aria-live="polite" aria-label="Building your plan">
-      <div className="flex items-center gap-4 bg-gradient-to-br from-accent-soft via-blush to-lavender/60 px-6 py-5">
-        <KinAvatar size={64} />
-        <div className="min-w-0">
-          <p className="tk-eyebrow">Kin is on it</p>
-          <h1 className="text-xl sm:text-2xl font-semibold text-primary leading-tight">Building your plan</h1>
-        </div>
+    <section className="tk-anim-1" role="status" aria-live="polite" aria-label="Building your plan">
+      <JourneyProgress value={JOURNEY.plan} label="Building your plan" />
+      <div className="flex items-center gap-4 mt-6">
+        <KinAvatar size={56} />
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-primary leading-tight">Building your plan</h1>
       </div>
 
-      <ol className="px-6 py-5 space-y-3 font-mono text-[13px] sm:text-sm">
+      <ol className="tk-rows mt-6 font-mono text-[13px] sm:text-sm">
         {lines.slice(0, i + 1).map((text, idx) => {
           const current = idx === i;
           const finished = !current || (last && typedAll && ready);
           return (
-            <li key={text} className={`flex items-start gap-3 ${current ? "text-primary" : "text-primary/70"}`}>
+            <li key={text} className={`flex items-start gap-3 ${current ? "text-primary" : "text-muted"}`}>
               <span className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${finished ? "bg-accent text-white" : "bg-accent-soft text-accent"}`}>
                 {finished ? <Check size={12} strokeWidth={3} /> : <Loader2 size={12} className="animate-spin" />}
               </span>
@@ -93,7 +92,7 @@ export default function BuildingScreen({ profile, ready, error, onRetry, onDone 
       </ol>
 
       {error && (
-        <div className="px-6 pb-6 text-center">
+        <div className="mt-4 text-center">
           <p className="text-sm text-danger" role="alert">{error}</p>
           <button type="button" onClick={onRetry} className="tk-pill-btn tk-btn-primary mt-3 px-6">
             <RotateCw size={15} /> Try again

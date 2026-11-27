@@ -624,7 +624,6 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
                       className="flex-1 text-sm border border-line rounded-xl px-3 py-2.5 bg-paper focus:outline-none focus:ring-1 focus:ring-accent"
                     >
                       <option value="free">Free</option>
-                      <option value="pending">Pending</option>
                       <option value="standard">Standard</option>
                       <option value="premium">Premium</option>
                     </select>}
@@ -713,7 +712,6 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
                             className="text-sm border border-line rounded px-2 py-1 bg-paper focus:outline-none focus:ring-1 focus:ring-accent"
                           >
                             <option value="free">Free</option>
-                            <option value="pending">Pending</option>
                             <option value="standard">Standard</option>
                             <option value="premium">Premium</option>
                           </select>}

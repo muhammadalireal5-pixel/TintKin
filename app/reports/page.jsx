@@ -2,23 +2,23 @@ import { getLatestData, getUserReports, getReportStatus } from "@/app/lib/action
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/app/components/ui/PageHeader";
-import { ArrowLeft, Calendar, FileText, Sparkles } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import GenerateReportForm from "./GenerateReportForm";
 import ReportCard from "./ReportCard";
+import { ONBOARDING_PATH } from "@/lib/journey";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
     const { user } = await getLatestData();
-    if (!user?.onboardingComplete) redirect("/onboarding");
+    if (!user?.onboardingComplete) redirect(ONBOARDING_PATH);
 
     const [reports, status] = await Promise.all([getUserReports(), getReportStatus()]);
 
     return (
         <div className="tk-container py-6 sm:py-10">
             <PageHeader
-                eyebrow="Insights & Analytics"
-                title="Skin Reports"
+                title="Skin reports"
                 action={
                     <Link
                         href="/dashboard"
@@ -31,49 +31,45 @@ export default async function ReportsPage() {
                 }
             />
 
-            {/* Next report */}
-            <section className={`tk-card p-5 sm:p-6 mb-8 tk-anim-1 ${status?.ready ? "ring-2 ring-accent/40" : ""}`}>
-                <div className="flex items-start gap-4">
-                    <div className="tk-icon-circle w-11 h-11 sm:w-12 sm:h-12 shrink-0">
-                        <Sparkles size={22} className="text-accent" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <h2 className="text-lg sm:text-xl font-semibold text-primary mb-1">
-                            {status?.ready ? "Your check-in report is ready" : "Your next check-in report"}
-                        </h2>
-                        <p className="text-sm text-muted mb-4 max-w-2xl">
+            <div className="tk-stack">
+                {/* A ready report is the one hero; otherwise a quiet explainer */}
+                {status?.ready ? (
+                    <section className="tk-hero p-6 sm:p-7 tk-pop" aria-label="Report ready">
+                        <h2 className="relative text-xl font-semibold">Your check-in report is ready</h2>
+                        <p className="relative mt-1 mb-4 text-sm text-white/85 max-w-xl">
+                            How your focus areas moved, your strongest areas and what to do next.
+                        </p>
+                        <div className="relative z-10">
+                            <GenerateReportForm status={status} onHero />
+                        </div>
+                    </section>
+                ) : (
+                    <section className="tk-section" aria-label="Next report">
+                        <h2 className="tk-section-title">Next report</h2>
+                        <p className="text-sm text-muted max-w-2xl">
                             Each plan check-in (days 7, 14 and 28) unlocks a report: how your focus areas moved,
                             your strongest areas and what to do next.
                         </p>
                         <GenerateReportForm status={status} />
-                    </div>
-                </div>
-            </section>
+                    </section>
+                )}
 
-            {/* Reports list */}
-            <h2 className="tk-section-title mb-3 flex items-center gap-2">
-                <Calendar size={18} className="text-accent" />
-                Your Reports
-            </h2>
-
-            {reports.length === 0 ? (
-                <div className="tk-card p-8 sm:p-12 text-center">
-                    <div className="tk-icon-circle w-14 h-14 mx-auto mb-4">
-                        <FileText size={26} className="text-accent" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-primary mb-2">No reports yet</h3>
-                    <p className="text-muted text-sm max-w-md mx-auto">
-                        Your first report unlocks when you complete your day 7 check-in. We&apos;ll also let
-                        you know by email.
-                    </p>
-                </div>
-            ) : (
-                <div className="grid gap-4">
-                    {reports.map((report) => (
-                        <ReportCard key={report.id} report={report} userName={user.displayName || ""} />
-                    ))}
-                </div>
-            )}
+                <section className="tk-section" aria-label="Your reports">
+                    <h2 className="tk-section-title">Your reports</h2>
+                    {reports.length === 0 ? (
+                        <p className="text-sm text-muted max-w-md">
+                            Your first report unlocks when you complete your day 7 check-in. We&apos;ll also let
+                            you know by email.
+                        </p>
+                    ) : (
+                        <div className="grid gap-4">
+                            {reports.map((report) => (
+                                <ReportCard key={report.id} report={report} userName={user.displayName || ""} />
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
         </div>
     );
 }

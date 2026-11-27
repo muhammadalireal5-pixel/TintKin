@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { registerUser } from "@/app/lib/auth-actions";
@@ -9,6 +9,15 @@ import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import AuthLayout from "@/app/components/AuthLayout";
 import BrandLoader from "@/app/components/BrandLoader";
+import { readPending } from "@/lib/utils/pending-onboarding";
+import { JOURNEY } from "@/app/components/JourneyProgress";
+
+const subscribe = (notify) => {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+};
+// True when the visitor already answered the questions before signing up.
+const hasAnswers = () => readPending() !== null;
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -20,6 +29,15 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const planReady = useSyncExternalStore(subscribe, hasAnswers, () => false);
+
+  // A friend's invite link (?ref=CODE) is kept until the account exists, then applied from the profile page.
+  useEffect(() => {
+    try {
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (ref && /^[A-Za-z0-9-]{4,16}$/.test(ref)) localStorage.setItem("tk_ref", ref);
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (user && !authLoading) {
@@ -32,8 +50,8 @@ export default function SignUpPage() {
     setError("");
     setLoading(true);
 
-    if (password.length < 12) {
-      setError("Password must be at least 12 characters long.");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
       setLoading(false);
       return;
     }
@@ -83,8 +101,9 @@ export default function SignUpPage() {
 
   return (
     <AuthLayout
-      title="Create an account"
-      subtitle="Start your skincare wellness journey today"
+      title={planReady ? "Save your plan" : "Create an account"}
+      subtitle={planReady ? "Your answers are ready. We build your plan the moment you sign up." : "Free to start. Your plan is built around your skin."}
+      progress={planReady ? JOURNEY.account : undefined}
       footer={
         <p className="text-center text-sm text-muted">
           Already have an account?{" "}
@@ -129,7 +148,7 @@ export default function SignUpPage() {
               <div className="w-full border-t border-line" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-surface px-2 text-muted">Or register with email</span>
+              <span className="bg-surface px-2 text-muted">Or use email</span>
             </div>
           </div>
 
@@ -140,9 +159,10 @@ export default function SignUpPage() {
               </div>
             )}
             
-            <div>
-              <label className="block text-sm font-medium text-primary mb-1">Full Name</label>
+            <div className="tk-anim-2">
+              <label htmlFor="su-name" className="block text-sm font-medium text-primary mb-1">Full name</label>
               <input
+                id="su-name"
                 type="text"
                 name="name"
                 required
@@ -154,9 +174,10 @@ export default function SignUpPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-primary mb-1">Email address</label>
+            <div className="tk-anim-3">
+              <label htmlFor="su-email" className="block text-sm font-medium text-primary mb-1">Email address</label>
               <input
+                id="su-email"
                 type="email"
                 name="email"
                 required
@@ -168,10 +189,11 @@ export default function SignUpPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-primary mb-1">Password</label>
+            <div className="tk-anim-4">
+              <label htmlFor="su-password" className="block text-sm font-medium text-primary mb-1">Password</label>
               <div className="relative">
                 <input
+                  id="su-password"
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required
@@ -184,20 +206,21 @@ export default function SignUpPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-primary focus:outline-none"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              <p className="mt-1 text-xs text-muted">Must be at least 12 characters.</p>
+              <p className="mt-1 text-xs text-muted">Must be at least 8 characters.</p>
             </div>
 
             <button
               type="submit"
               disabled={loading || authLoading}
-              className="tk-pill-btn tk-btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+              className="tk-pill-btn tk-btn-primary tk-anim-5 w-full disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Creating account..." : "Create Account"}
+              {loading ? "Creating account..." : planReady ? "Create account and build my plan" : "Create account"}
             </button>
           </form>
 

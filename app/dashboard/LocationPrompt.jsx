@@ -42,7 +42,7 @@ export default function LocationPrompt({ user }) {
               setShow(false);
               // Trigger a page reload to refresh all location-dependent components
               window.location.reload();
-              showToast({ type: "success", title: "Location Saved", message: "Weather-aware skincare tips enabled!" });
+              showToast({ type: "success", title: "Location Saved", message: "Weather-aware tips are on." });
             } else {
               showToast({ type: "error", title: "Error", message: res?.error || "Failed to save location." });
             }
@@ -73,7 +73,7 @@ export default function LocationPrompt({ user }) {
         setShow(false);
         // Trigger a page reload to refresh all location-dependent components
         window.location.reload();
-        showToast({ type: "success", title: "Location Saved", message: "Weather-aware skincare tips enabled!" });
+        showToast({ type: "success", title: "Location Saved", message: "Weather-aware tips are on." });
       } else {
         showToast({ type: "error", title: "Error", message: res?.error || "City not found. Please try again." });
       }
@@ -88,7 +88,7 @@ export default function LocationPrompt({ user }) {
       !user?.lastUploadDate || user?.location?.city || user?.location?.lat != null) return null;
 
   return (
-    <div className="mb-6 p-4 sm:p-5 bg-accent-soft border border-accent/20 rounded-[1.25rem] relative tk-anim-1">
+    <div className="p-4 sm:p-5 bg-accent-soft border border-accent/20 rounded-[1.25rem] relative tk-anim-1">
       <button 
         onClick={handleDismiss} 
         className="absolute top-3.5 right-3.5 w-7 h-7 flex items-center justify-center rounded-full text-muted hover:text-primary hover:bg-surface transition-colors cursor-pointer"
@@ -103,10 +103,10 @@ export default function LocationPrompt({ user }) {
           </div>
           <div>
             <h3 className="text-sm sm:text-base font-semibold text-primary">
-              Want weather-aware skincare advice?
+              Get weather-aware tips
             </h3>
             <p className="text-xs text-muted max-w-xl mt-0.5 leading-relaxed">
-              Enable your location to receive daily UV and climate-adapted tips tailored to your local environment.
+              Share your location and your daily tips will account for local UV and climate.
             </p>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function LocationPrompt({ user }) {
             disabled={loading}
             className="tk-pill-btn tk-btn-primary !px-4 !py-1.5 !text-xs disabled:opacity-50 cursor-pointer"
           >
-            {loading ? "Locating..." : "Use My Location"}
+            {loading ? "Locating..." : "Use my location"}
           </button>
           <form onSubmit={handleManualSubmit} className="flex gap-1.5 items-center">
             <input

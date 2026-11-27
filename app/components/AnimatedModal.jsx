@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore, Fragment } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useDragControls } from "framer-motion";
+import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
 
 const emptySubscribe = () => () => {};
 function useMounted() {
@@ -28,6 +28,8 @@ function useIsMobile() {
 }
 
 const EASE = [0.16, 1, 0.3, 1];
+// Springy settle for entrances (matches the app spring); exits stay quick.
+const SPRING = { type: "spring", stiffness: 420, damping: 32, mass: 0.9 };
 
 // Reference-counted so two modals open at once (e.g. Settings + its nested
 // delete-confirmation) don't have the inner one's close unlock scroll while
@@ -58,8 +60,8 @@ const DESKTOP = {
     panel: {
       initial: { opacity: 0, scale: 0.96, y: 8 },
       animate: { opacity: 1, scale: 1, y: 0 },
-      exit: { opacity: 0, scale: 0.97, y: 6 },
-      transition: { duration: 0.22, ease: EASE },
+      exit: { opacity: 0, scale: 0.97, y: 6, transition: { duration: 0.16, ease: EASE } },
+      transition: SPRING,
     },
   },
   sheet: {
@@ -68,8 +70,8 @@ const DESKTOP = {
     panel: {
       initial: { x: "100%" },
       animate: { x: 0 },
-      exit: { x: "100%" },
-      transition: { duration: 0.32, ease: EASE },
+      exit: { x: "100%", transition: { duration: 0.24, ease: EASE } },
+      transition: { ...SPRING, damping: 38 },
     },
   },
 };
@@ -82,8 +84,8 @@ const MOBILE = {
   panel: {
     initial: { y: "100%" },
     animate: { y: 0 },
-    exit: { y: "100%" },
-    transition: { duration: 0.34, ease: EASE },
+    exit: { y: "100%", transition: { duration: 0.24, ease: EASE } },
+    transition: { ...SPRING, damping: 36 },
   },
 };
 
@@ -111,6 +113,7 @@ export default function AnimatedModal({
   const mounted = useMounted();
   const isMobile = useIsMobile();
   const dragControls = useDragControls();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -130,6 +133,10 @@ export default function AnimatedModal({
   const config = isMobile ? MOBILE : DESKTOP[variant === "sheet" ? "sheet" : "center"];
   const width = variant === "sheet" && !isMobile ? "max-w-sm" : SIZES[size] || SIZES.md;
   const canSwipeClose = isMobile && closeOnBackdrop;
+  // Reduced motion: no travel or scale, just a short fade.
+  const panelMotion = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.12 } }
+    : config.panel;
 
   return createPortal(
     <AnimatePresence>
@@ -157,10 +164,10 @@ export default function AnimatedModal({
               aria-label={ariaLabel}
               className={`relative ${SURFACE} ${config.shape} ${width}`}
               onClick={(e) => e.stopPropagation()}
-              initial={config.panel.initial}
-              animate={config.panel.animate}
-              exit={config.panel.exit}
-              transition={config.panel.transition}
+              initial={panelMotion.initial}
+              animate={panelMotion.animate}
+              exit={panelMotion.exit}
+              transition={panelMotion.transition}
               drag={canSwipeClose ? "y" : false}
               dragListener={false}
               dragControls={dragControls}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 import { getWeeklyHistory } from "@/app/lib/actions";
 import Link from "next/link";
-import { ChevronLeft, Calendar, RefreshCw } from "lucide-react";
+import { ChevronLeft, RefreshCw } from "lucide-react";
 import { ComponentErrorFallback } from "@/app/components/ComponentErrorFallback";
 import PageHeader from "@/app/components/ui/PageHeader";
 import { STATUS } from "@/lib/constants/status";
@@ -84,19 +84,22 @@ export default function HistoryClient({ historyPromise }) {
         >
           <ChevronLeft className="w-5 h-5" />
         </Link>
-        <PageHeader title="Weekly history" subtitle="Weekly averages (Last 12 weeks)" className="flex-1" />
+        <PageHeader title="Weekly history" subtitle="Weekly averages, last 12 weeks." className="flex-1" />
       </div>
 
       {loading && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 tk-anim-2">
+        <ul className="tk-rows" aria-busy="true" aria-label="Loading your history">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="tk-card h-44 animate-pulse bg-blush" />
+            <li key={i} className="flex items-center gap-4">
+              <span className="h-10 w-16 rounded-xl bg-blush animate-pulse" />
+              <span className="h-3 flex-1 rounded-full bg-blush animate-pulse" />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {error && (
-        <div className="tk-card p-6 text-center tk-anim-2 bg-danger-soft mb-4">
+        <div className="text-center py-10" role="alert">
           <p className="text-sm text-danger font-medium mb-3">{error}</p>
           <button onClick={fetchHistory} className="tk-pill-btn tk-btn-primary inline-flex items-center gap-2">
             <RefreshCw className="w-3.5 h-3.5" /> Retry
@@ -105,68 +108,60 @@ export default function HistoryClient({ historyPromise }) {
       )}
 
       {!loading && !error && history.length === 0 && (
-        <div className="tk-card p-10 text-center tk-anim-2">
-          <div className="tk-icon-circle w-16 h-16 mx-auto mb-4">
-            <Calendar className="w-8 h-8 text-accent" />
-          </div>
-          <h3 className="text-xl font-semibold text-primary mb-2">No history yet</h3>
-          <p className="text-muted text-sm max-w-sm mx-auto mb-6">
-            Take your first scan to start building your weekly skin history. Averages will appear here.
-          </p>
-          <Link href="/capture" className="tk-pill-btn tk-btn-primary inline-flex">
-            Take First Scan
-          </Link>
+        <div className="py-8 max-w-md" aria-label="No history yet">
+          {/* Skeleton of what is coming, then one button. */}
+          <ul className="tk-rows" aria-hidden="true">
+            {[1, 2, 3].map((i) => (
+              <li key={i} className="flex items-center gap-4 opacity-60">
+                <span className="h-10 w-16 rounded-xl bg-line" />
+                <span className="flex-1 space-y-1.5"><span className="block h-2 rounded-full bg-line" /><span className="block h-2 w-2/3 rounded-full bg-line" /></span>
+              </li>
+            ))}
+          </ul>
+          <h2 className="text-lg font-semibold text-primary mt-5">Your weeks will line up here</h2>
+          <p className="text-muted text-sm mt-1 mb-4">Scan once and your first weekly average appears.</p>
+          <Link href="/capture" className="tk-pill-btn tk-btn-primary">Take my first scan</Link>
         </div>
       )}
 
       {!loading && history.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 tk-anim-3">
+        <ol className="tk-rows tk-anim-3 max-w-3xl">
           <ComponentErrorFallback title="History List">
             {history.map((week, idx) => (
-              <div key={idx} className="tk-card p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="tk-chip">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {week.weekLabel}
-                  </span>
-                  <span className="text-xs font-medium text-muted">
-                    {week.scanCount} {week.scanCount === 1 ? "scan" : "scans"}
-                  </span>
+              <li key={idx} className="grid grid-cols-[4.5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-2 items-start">
+                <div>
+                  <p className="text-3xl sm:text-4xl font-semibold text-primary leading-none tabular-nums">
+                    {typeof week.avgOverall === "number" ? week.avgOverall : "—"}
+                  </p>
+                  <p className="tk-text-micro text-muted mt-1">average</p>
                 </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                  <div className="shrink-0">
-                    <p className="tk-eyebrow mb-1">Overall Average</p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-5xl font-semibold text-primary leading-none">
-                        {typeof week.avgOverall === "number" ? week.avgOverall : "—"}
-                      </span>
-                      {typeof week.avgOverall === "number" && <span className="text-lg text-muted">/ 100</span>}
-                    </div>
-                  </div>
-
-                  <div className="flex-1 grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl bg-blush/60 p-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-primary">
+                    {week.weekLabel}
+                    <span className="font-normal text-muted"> · {week.scanCount} {week.scanCount === 1 ? "scan" : "scans"}</span>
+                  </p>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-2">
                     {METRICS.map(([key, label]) => {
                       const v = week.avgScores?.[key];
                       const ok = typeof v === "number";
                       return (
                         <div key={key}>
                           <div className="flex justify-between items-end mb-1">
-                            <span className="text-xs font-medium text-muted">{label}</span>
-                            <span className="text-sm font-semibold text-primary">{ok ? v : "—"}</span>
+                            <dt className="text-xs text-muted">{label}</dt>
+                            <dd className="text-xs font-semibold text-primary tabular-nums">{ok ? v : "—"}</dd>
                           </div>
-                          <div className="h-1.5 w-full bg-line rounded-full overflow-hidden">
+                          <div className="h-1 w-full bg-line rounded-full overflow-hidden" aria-hidden="true">
                             <div className="h-full bg-accent rounded-full" style={{ width: `${ok ? v : 0}%` }} />
                           </div>
                         </div>
                       );
                     })}
-                  </div>
+                  </dl>
                 </div>
-              </div>
+              </li>
             ))}
           </ComponentErrorFallback>
-        </div>
+        </ol>
       )}
     </div>
   );

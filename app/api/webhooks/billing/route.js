@@ -1,7 +1,8 @@
 import { Webhooks } from "@polar-sh/nextjs";
 import { connectDb, User } from "@/app/lib/mongoose";
-import { TIERS, ACTIVE_SUBSCRIPTION_TIERS, TIER_PRODUCT_IDS } from "@/lib/constants/tiers";
+import { TIER_PRODUCT_IDS } from "@/lib/constants/tiers";
 import { resolveCreditGrant } from "@/lib/utils/shop";
+import { reduceSubscription, SUB_EVENT } from "@/lib/billing/subscription";
 
 // Polar product id -> our internal tier (inverse of TIER_PRODUCT_IDS).
 // Webhooks() already verifies the request's webhook-signature header against
@@ -24,6 +25,24 @@ async function findUserForExternalCustomer(customer) {
   return email ? User.findOne({ email: email.toLowerCase().trim() }) : null;
 }
 
+// Runs one subscription event through the state machine (lib/billing/subscription.js)
+// and saves the result. The write only lands if no newer event was applied in the
+// meantime, so two webhooks racing each other cannot undo one another.
+async function applyEvent(user, event) {
+  const set = reduceSubscription(user, event);
+  if (!set) return;
+  const at = set.lastBillingEventAt;
+  await User.updateOne(
+    {
+      _id: user._id,
+      ...(at ? { $or: [{ lastBillingEventAt: null }, { lastBillingEventAt: { $exists: false } }, { lastBillingEventAt: { $lte: at } }] } : {}),
+    },
+    { $set: set }
+  );
+}
+
+const eventTime = (payload) => payload?.timestamp ?? payload?.data?.modified_at ?? null;
+
 export const POST = Webhooks({
   webhookSecret: process.env.POLAR_WEBHOOK_SECRET,
 
@@ -34,14 +53,15 @@ export const POST = Webhooks({
     const user = tier ? await findUserForExternalCustomer(subscription.customer) : null;
     if (!user) return;
 
-    user.tier = tier;
-    user.isSubscribed = ACTIVE_SUBSCRIPTION_TIERS.includes(tier);
-    user.currentPeriodEnd = new Date(subscription.current_period_end);
-    // Needed to call updateSubscriptions(id, ...) for upgrade/downgrade
-    // (changeSubscriptionTier) without an extra list-by-customer lookup.
-    user.polarSubscriptionId = subscription.id;
-    if (!user.subscribedAt) user.subscribedAt = new Date();
-    await user.save();
+    // subscriptionId is needed to call updateSubscriptions(id, ...) for
+    // upgrade/downgrade (changeSubscriptionTier) without a list-by-customer lookup.
+    await applyEvent(user, {
+      type: SUB_EVENT.ACTIVE,
+      tier,
+      subscriptionId: subscription.id,
+      periodEnd: subscription.current_period_end,
+      at: eventTime(payload),
+    });
   },
 
   // Fires when changeSubscriptionTier() (or the hosted customer portal)
@@ -54,10 +74,12 @@ export const POST = Webhooks({
     const user = tier ? await findUserForExternalCustomer(subscription.customer) : null;
     if (!user) return;
 
-    user.tier = tier;
-    user.isSubscribed = ACTIVE_SUBSCRIPTION_TIERS.includes(tier);
-    user.currentPeriodEnd = new Date(subscription.current_period_end);
-    await user.save();
+    await applyEvent(user, {
+      type: SUB_EVENT.UPDATED,
+      tier,
+      periodEnd: subscription.current_period_end,
+      at: eventTime(payload),
+    });
   },
 
   // Scheduled to cancel at period end - access continues until then.
@@ -66,8 +88,11 @@ export const POST = Webhooks({
     const user = await findUserForExternalCustomer(subscription.customer);
     if (!user) return;
 
-    user.currentPeriodEnd = new Date(subscription.current_period_end);
-    await user.save();
+    await applyEvent(user, {
+      type: SUB_EVENT.CANCELED,
+      periodEnd: subscription.current_period_end,
+      at: eventTime(payload),
+    });
   },
 
   // Subscription is actually over (cancellation took effect, or payment
@@ -76,9 +101,7 @@ export const POST = Webhooks({
     const user = await findUserForExternalCustomer(payload.data.customer);
     if (!user) return;
 
-    user.tier = TIERS.FREE;
-    user.isSubscribed = false;
-    await user.save();
+    await applyEvent(user, { type: SUB_EVENT.REVOKED, at: eventTime(payload) });
   },
 
   // A one-time credit purchase — a fixed pack or a custom amount (both

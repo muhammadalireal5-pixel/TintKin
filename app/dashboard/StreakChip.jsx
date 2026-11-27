@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Flame, Share2, Trophy, ChevronRight, X } from "lucide-react";
 import WeeklyGoalRing from "./WeeklyGoalRing";
+import StreakShare from "./StreakShare";
 
 /**
  * The streak as a small chip instead of a full-width card. Tapping it opens a
@@ -82,9 +83,30 @@ export default function StreakChip({ align = "left", streak, longestStreak, week
               <ChevronRight size={15} className="text-muted" />
             </Link>
           )}
+          {trophies?.next && (
+            <div className="mt-2 rounded-xl bg-blush/70 px-3 py-2.5" aria-label="Next milestone">
+              <p className="tk-eyebrow">Next up</p>
+              <div className="mt-1 flex items-baseline justify-between gap-2">
+                <p className="text-sm font-medium text-primary truncate">{trophies.next.title}</p>
+                <p className="text-xs text-muted tabular-nums shrink-0">{trophies.next.progress}</p>
+              </div>
+              <span
+                className="mt-1.5 block h-1.5 rounded-full bg-line overflow-hidden"
+                role="progressbar"
+                aria-label={`${trophies.next.title} progress`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={trophies.next.percent}
+              >
+                <span className="block h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${trophies.next.percent}%` }} />
+              </span>
+              <p className="mt-1.5 text-xs text-muted leading-snug">{trophies.next.description}</p>
+            </div>
+          )}
           <Link href="/share" className="tk-pill-btn tk-btn-soft w-full mt-3 px-4 py-2 text-sm">
             <Share2 size={14} /> Share my progress
           </Link>
+          <StreakShare streak={streak} className="mt-2" />
         </div>
       )}
     </div>
