@@ -903,7 +903,6 @@ export async function getLatestData(timezone = null, options = {}) {
 
   const [
     latestSelfie,
-    latestAnalyzedSelfie,
     selfieRows,
     lifestyleLogs,
     todayRoutineLog,
@@ -912,15 +911,13 @@ export async function getLatestData(timezone = null, options = {}) {
     simCount,
     totalSelfieCount,
     firstSelfies,
-    weekRowsIfLimited,
     activityScans,
     activityLogs,
     reportCount,
     planRoutine,
     userPlans,
   ] = await Promise.all([
-    Selfie.findOne({ userId: user._id }).sort({ takenAt: -1 }),
-    Selfie.findOne({ userId: user._id, isAnalyzed: true }).sort({ takenAt: -1 }),
+    Selfie.findOne({ userId: user._id }).sort({ takenAt: -1 }).lean(),
     Selfie.find({ userId: user._id })
       .select(SELFIE_LIST_FIELDS)
       .sort({ takenAt: -1 })
@@ -932,7 +929,7 @@ export async function getLatestData(timezone = null, options = {}) {
     RoutineLog.findOne({
       userId: user._id,
       date: { $gte: todayStart }
-    }),
+    }).lean(),
     RoutineLog.findOne({
       userId: user._id,
       date: { $gte: yesterdayStart, $lt: todayStart }
@@ -950,16 +947,11 @@ export async function getLatestData(timezone = null, options = {}) {
     // Personal baseline: the user's first few analyzed scans (their own
     // starting point, never compared against anyone else).
     Selfie.find({ userId: user._id, isAnalyzed: true }).select("overallScore").sort({ takenAt: 1 }).limit(3).lean(),
-    selfieLimit
-      ? Selfie.find({
-          userId: user._id,
-          takenAt: { $gte: new Date(currentWeekStart), $lt: new Date(currentWeekEnd) },
-        }).select(SELFIE_LIST_FIELDS).lean()
-      : null,
     // Last month + this month of activity, for the weekly goal and the
-    // "you vs. you" card.
+    // "you vs. you" card. Also supplies this week's scans (the window always
+    // starts before the current ISO week), so no separate week query.
     Selfie.find({ userId: user._id, takenAt: { $gte: activityWindowStart } })
-      .select("takenAt overallScore isAnalyzed")
+      .select(SELFIE_LIST_FIELDS)
       .lean(),
     RoutineLog.find({ userId: user._id, date: { $gte: activityWindowStart } })
       .select("date amCompleted pmCompleted mirror")
@@ -973,7 +965,20 @@ export async function getLatestData(timezone = null, options = {}) {
   ]);
 
   const allSelfies = selfieRows.reverse();
-  const weekRows = selfieLimit ? weekRowsIfLimited : null;
+  const weekRows = selfieLimit
+    ? activityScans.filter((s) => {
+        const t = new Date(s.takenAt).getTime();
+        return t >= currentWeekStart && t < currentWeekEnd;
+      })
+    : null;
+  // The newest analysed scan is the newest scan in the common case; only a
+  // user whose latest photo was a skipped analysis needs the extra lookup.
+  // (A copy, because both are post-processed independently below.)
+  const latestAnalyzedSelfie = latestSelfie?.isAnalyzed === true
+    ? { ...latestSelfie }
+    : latestSelfie
+      ? await Selfie.findOne({ userId: user._id, isAnalyzed: true }).sort({ takenAt: -1 }).lean()
+      : null;
 
   const realAge = user.birthDate ? calculateAge(user.birthDate) : null;
 
@@ -1117,6 +1122,11 @@ export async function getLatestData(timezone = null, options = {}) {
   const serialized = JSON.parse(JSON.stringify(data));
   if (serialized.user) serialized.user.effectiveTier = effectiveTier(user);
   return serialized;
+}
+
+/** Redirects to sign-in / onboarding as needed; returns nothing. For pages that only need the guard. */
+export async function requireOnboardedUser() {
+  await getDbUser({ cached: true });
 }
 
 export async function getOlderSelfies(beforeTakenAt, pageSize = 20) {

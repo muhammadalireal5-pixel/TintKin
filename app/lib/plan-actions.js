@@ -44,7 +44,12 @@ export async function getActivePlan(timezone) {
   try {
     const user = await getPlanUser({ cached: true });
     const tz = normalizeTimezone(timezone ?? user.timezone);
-    const lifestyle = await recentLifestyle(user._id).catch(() => null);
+    // Warm the per-request plan cache while the lifestyle lookup runs, so
+    // syncCoach below doesn't wait on a second round trip.
+    const [lifestyle] = await Promise.all([
+      recentLifestyle(user._id).catch(() => null),
+      findActivePlanCached(user._id).catch(() => null),
+    ]);
     const plan = await syncCoach(user, tz, new Date(), { lifestyle }).catch((err) => {
       Sentry.captureException(err, { tags: { scope: "plan-coach-sync" } });
       return findActivePlanCached(user._id);

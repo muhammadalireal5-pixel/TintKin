@@ -14,7 +14,8 @@ import Typewriter, { typingDuration } from "./Typewriter";
 import { openFeedback } from "./FeedbackModal";
 import { markTourSeen } from "@/app/lib/tour-actions";
 
-const COMPANION_REFRESH_MS = 60000;
+// Actions that change the snapshot fire `tk-companion-refresh`, so polling can be slow.
+const COMPANION_REFRESH_MS = 300000;
 
 const SIZE = 104;
 const MARGIN = 8;

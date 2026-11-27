@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -9,7 +10,6 @@ import { useAuthContext } from "../context/AuthContext";
 import { SettingsContext } from "../context/SettingsContext";
 import { useReportStatus } from "./reportStatus";
 import { useToast } from "./ToastProvider";
-import SettingsModal from "./SettingsModal";
 import UserAvatar from "./UserAvatar";
 import Wordmark from "./ui/Wordmark";
 import ThemeToggle from "./ThemeToggle";
@@ -18,6 +18,8 @@ import Companion from "./companion/Companion";
 import FeedbackModal from "./companion/FeedbackModal";
 import KinChat from "./companion/KinChat";
 import CookieSettingsButton from "./CookieSettingsButton";
+// 50 KB of settings UI that most visits never open: fetched on first open only.
+const SettingsModal = dynamic(() => import("./SettingsModal"), { ssr: false });
 import { TAB_ITEMS, SIDEBAR_GROUPS, isActivePath } from "./nav-items";
 
 /** Navigation stays usable while the current page loads. */
@@ -269,6 +271,9 @@ export default function AppShell({ initialAuthed = false, children }) {
   const { user, loading } = useAuthContext();
   const { showToast } = useToast();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Stays mounted after the first open so the close animation can finish.
+  const [settingsMounted, setSettingsMounted] = useState(false);
+  if (settingsOpen && !settingsMounted) setSettingsMounted(true);
 
   // Until the session resolves, trust the server's cookie check so the
   // sidebar doesn't pop in (and shove the page 264px) after hydration.
@@ -323,7 +328,7 @@ export default function AppShell({ initialAuthed = false, children }) {
       <Companion />
       {!focus && <KinChat />}
       <FeedbackModal />
-      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      {(settingsOpen || settingsMounted) && <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />}
     </SettingsContext.Provider>
   );
 }

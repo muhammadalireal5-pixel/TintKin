@@ -1,19 +1,15 @@
-import { getLatestData, getUserReports, getReportStatus } from "@/app/lib/actions";
-import { redirect } from "next/navigation";
+import { requireOnboardedUser, getUserReports, getReportStatus } from "@/app/lib/actions";
 import Link from "next/link";
 import PageHeader from "@/app/components/ui/PageHeader";
 import { ArrowLeft } from "lucide-react";
 import GenerateReportForm from "./GenerateReportForm";
 import ReportCard from "./ReportCard";
-import { ONBOARDING_PATH } from "@/lib/journey";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
-    const { user } = await getLatestData();
-    if (!user?.onboardingComplete) redirect(ONBOARDING_PATH);
-
-    const [reports, status] = await Promise.all([getUserReports(), getReportStatus()]);
+    // Only the sign-in/onboarding guard is needed here, not the whole scan history.
+    const [, reports, status] = await Promise.all([requireOnboardedUser(), getUserReports(), getReportStatus()]);
 
     return (
         <div className="tk-container py-6 sm:py-10">
