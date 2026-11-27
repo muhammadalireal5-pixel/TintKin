@@ -901,6 +901,18 @@ export async function getLatestData(timezone = null, options = {}) {
   const sevenDaysAgoStart = getLocalDayStart(timezone, new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000));
   const activityWindowStart = getLocalMonthStart(timezone, new Date(getLocalMonthStart(timezone, now).monthStart.getTime() - 24 * 60 * 60 * 1000)).monthStart;
 
+  // Only the achievements need these, so they start now (in parallel) but the
+  // caller can choose not to wait for them (options.deferAchievements).
+  const achievementInputs = Promise.all([
+    Simulation.countDocuments({ userId: user._id }),
+    Report.countDocuments({ userId: user._id }),
+    // Personal baseline: the user's first few analyzed scans (their own
+    // starting point, never compared against anyone else).
+    Selfie.find({ userId: user._id, isAnalyzed: true }).select("overallScore").sort({ takenAt: 1 }).limit(3).lean(),
+    Plan.find({ userId: user._id }).select("checkIns.status").limit(5).lean().catch(() => []),
+  ]);
+  achievementInputs.catch(() => {}); // surfaced where it is awaited
+
   const [
     latestSelfie,
     selfieRows,
@@ -908,14 +920,10 @@ export async function getLatestData(timezone = null, options = {}) {
     todayRoutineLog,
     yesterdayRoutineLog,
     recentRoutineLogs,
-    simCount,
     totalSelfieCount,
-    firstSelfies,
     activityScans,
     activityLogs,
-    reportCount,
     planRoutine,
-    userPlans,
   ] = await Promise.all([
     Selfie.findOne({ userId: user._id }).sort({ takenAt: -1 }).lean(),
     Selfie.find({ userId: user._id })
@@ -940,13 +948,9 @@ export async function getLatestData(timezone = null, options = {}) {
       userId: user._id,
       date: { $gte: sevenDaysAgoStart, $lt: todayStart }
     }).select("date amCompleted pmCompleted").lean(),
-    Simulation.countDocuments({ userId: user._id }),
     // Exact regardless of the cap above, so achievements/scan-count stay
     // correct even for a history longer than MAX_SELFIE_HISTORY.
     Selfie.countDocuments({ userId: user._id }),
-    // Personal baseline: the user's first few analyzed scans (their own
-    // starting point, never compared against anyone else).
-    Selfie.find({ userId: user._id, isAnalyzed: true }).select("overallScore").sort({ takenAt: 1 }).limit(3).lean(),
     // Last month + this month of activity, for the weekly goal and the
     // "you vs. you" card. Also supplies this week's scans (the window always
     // starts before the current ISO week), so no separate week query.
@@ -956,12 +960,10 @@ export async function getLatestData(timezone = null, options = {}) {
     RoutineLog.find({ userId: user._id, date: { $gte: activityWindowStart } })
       .select("date amCompleted pmCompleted mirror")
       .lean(),
-    Report.countDocuments({ userId: user._id }),
     // With a plan, "today's routine" is the plan's steps for today (keyed by step
     // id); without one it is the latest scan's routine (keyed by its text).
     // Fetched alongside the rest rather than after it: no dependency on them.
     getTodayRoutineKeys(user._id, timezone, now, { cached: true }),
-    Plan.find({ userId: user._id }).select("checkIns.status").limit(5).lean().catch(() => []),
   ]);
 
   const allSelfies = selfieRows.reverse();
@@ -1050,36 +1052,49 @@ export async function getLatestData(timezone = null, options = {}) {
 
   const analyzedScores = (rows) => rows.filter(s => s.isAnalyzed !== false && typeof s.overallScore === "number").map(s => s.overallScore);
 
-  const { evaluatedAchievements, unlockedCount, totalCount, newlyUnlockedIds } = evaluateUserAchievements({
-    hasPlan: userPlans.length > 0,
-    checkInsDone: userPlans.reduce((n, p) => n + (p.checkIns || []).filter((c) => c.status === "done").length, 0),
-    user,
-    allSelfies,
-    simulationCount: simCount,
-    todayRoutineLog,
-    amRoutine: todayRoutine.am,
-    pmRoutine: todayRoutine.pm,
-    selfieCount: totalSelfieCount,
-    reportCount,
-    baselineScores: analyzedScores(firstSelfies),
-    recentScores: analyzedScores(allSelfies).slice(-3),
-  });
-
-  if (newlyUnlockedIds && newlyUnlockedIds.length > 0) {
-    // One atomic write per id: the `badges: { $ne: id }` guard means a reward
-    // (a free what-if) can only ever be paid once, even if two requests race.
-    await Promise.all(newlyUnlockedIds.map((id) => {
-      const rewardSims = MILESTONE_REWARDS[id]?.simulations || 0;
-      return User.updateOne(
-        { _id: user._id, badges: { $ne: id } },
-        { $addToSet: { badges: id }, ...(rewardSims ? { $inc: { extraSimulations: rewardSims } } : {}) }
-      ).catch(() => {});
-    }));
-    if (!user.badges) user.badges = [];
-    newlyUnlockedIds.forEach(id => {
-      if (!user.badges.includes(id)) user.badges.push(id);
+  // Evaluates the milestones and pays any new reward. Needs the extra counts, so
+  // a caller that wants to paint first can take the promise and stream it in.
+  const resolveAchievements = async () => {
+    const [simCount, reportCount, firstSelfies, userPlans] = await achievementInputs;
+    const { evaluatedAchievements, unlockedCount, totalCount, newlyUnlockedIds } = evaluateUserAchievements({
+      hasPlan: userPlans.length > 0,
+      checkInsDone: userPlans.reduce((n, p) => n + (p.checkIns || []).filter((c) => c.status === "done").length, 0),
+      user,
+      allSelfies,
+      simulationCount: simCount,
+      todayRoutineLog,
+      amRoutine: todayRoutine.am,
+      pmRoutine: todayRoutine.pm,
+      selfieCount: totalSelfieCount,
+      reportCount,
+      baselineScores: analyzedScores(firstSelfies),
+      recentScores: analyzedScores(allSelfies).slice(-3),
     });
-  }
+
+    if (newlyUnlockedIds && newlyUnlockedIds.length > 0) {
+      // One atomic write per id: the `badges: { $ne: id }` guard means a reward
+      // (a free what-if) can only ever be paid once, even if two requests race.
+      await Promise.all(newlyUnlockedIds.map((id) => {
+        const rewardSims = MILESTONE_REWARDS[id]?.simulations || 0;
+        return User.updateOne(
+          { _id: user._id, badges: { $ne: id } },
+          { $addToSet: { badges: id }, ...(rewardSims ? { $inc: { extraSimulations: rewardSims } } : {}) }
+        ).catch(() => {});
+      }));
+      if (!user.badges) user.badges = [];
+      newlyUnlockedIds.forEach(id => {
+        if (!user.badges.includes(id)) user.badges.push(id);
+      });
+    }
+    return {
+      achievements: evaluatedAchievements,
+      achievementStats: { unlockedCount, totalCount, next: pickNextBadge(evaluatedAchievements) },
+      newlyUnlockedTitles: evaluatedAchievements.filter((a) => newlyUnlockedIds.includes(a.id)).map((a) => a.title),
+    };
+  };
+  const achievementsPromise = resolveAchievements();
+  achievementsPromise.catch(() => {}); // surfaced where it is awaited
+  const achievementData = options?.deferAchievements ? null : await achievementsPromise;
 
   const plainUser = toPlainUser(user);
   for (const row of [latestSelfie, latestAnalyzedSelfie]) {
@@ -1113,14 +1128,16 @@ export async function getLatestData(timezone = null, options = {}) {
     habitConsistency,
     mirror,
     recommendedProducts,
-    achievements: evaluatedAchievements,
-    achievementStats: { unlockedCount, totalCount, next: pickNextBadge(evaluatedAchievements) },
+    ...(achievementData ?? { achievements: [], achievementStats: null, newlyUnlockedTitles: [] }),
+    // Cheap, unsynced view of the active plan for pages that stream the synced one separately.
+    planPreview: planRoutine ? toPlanView(planRoutine.plan, getLocalDayKey(timezone, now)) : null,
     activity,
-    newlyUnlockedTitles: evaluatedAchievements.filter((a) => newlyUnlockedIds.includes(a.id)).map((a) => a.title),
     ...(selfieLimit ? { hasMoreSelfies: totalSelfieCount > allSelfies.length } : {}),
   };
   const serialized = JSON.parse(JSON.stringify(data));
   if (serialized.user) serialized.user.effectiveTier = effectiveTier(user);
+  // Not serialisable and never sent to the browser: only server components may use it.
+  if (options?.deferAchievements) serialized.achievementsPromise = achievementsPromise;
   return serialized;
 }
 

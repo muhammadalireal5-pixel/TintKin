@@ -56,9 +56,15 @@ function InnerAuthProvider({ children }) {
   );
 }
 
-export function AuthProvider({ children }) {
+/**
+ * `session` is read on the server (a cheap JWT check), so the first render
+ * already knows who is signed in: no skeleton avatars, no wordmark placeholder,
+ * no waiting for an extra /api/auth/session round trip. `null` means signed out.
+ */
+export function AuthProvider({ children, session }) {
   return (
-    <SessionProvider>
+    // Window-focus refetching just re-asks the server what it already told us.
+    <SessionProvider session={session} refetchOnWindowFocus={false}>
       <InnerAuthProvider>{children}</InnerAuthProvider>
     </SessionProvider>
   );

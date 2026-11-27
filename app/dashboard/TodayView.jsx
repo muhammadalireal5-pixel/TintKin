@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowUp,
@@ -15,9 +15,6 @@ import {
 import SegmentedTabs from "@/app/components/ui/SegmentedTabs";
 import PageHeader from "@/app/components/ui/PageHeader";
 import StreakChip from "./StreakChip";
-import { useToast } from "@/app/components/ToastProvider";
-import { kinSay } from "@/app/components/companion/store";
-import { milestoneLine } from "@/app/components/companion/brain";
 import { scoreBand } from "./skin-summary";
 
 // Time-of-day greeting. Read via useSyncExternalStore so the server render
@@ -25,12 +22,6 @@ import { scoreBand } from "./skin-summary";
 // one without a mismatch.
 const noopSubscribe = () => () => {};
 
-const LG_QUERY = "(min-width: 1024px)";
-const subscribeLg = (cb) => {
-  const mql = window.matchMedia(LG_QUERY);
-  mql.addEventListener("change", cb);
-  return () => mql.removeEventListener("change", cb);
-};
 function greetingNow() {
   const h = new Date().getHours();
   if (h < 12) return "Good morning,";
@@ -204,34 +195,14 @@ function ExploreRows({ reportReady, showLeaderboard }) {
  * trophies and sharing live behind the streak chip. On desktop the groups
  * split into a main column and a side column.
  */
-export default function TodayView({ data, radar, banner, hero, weekRow = null, mirror = null, checklist = null, scanInvite = null, focus = null, sinceStart, showLeaderboard = true }) {
+export default function TodayView({ data, radar, trophiesSlot = null, banner, hero, weekRow = null, mirror = null, checklist = null, scanInvite = null, focus = null, sinceStart, showLeaderboard = true }) {
   const [mode, setMode] = useState("today");
-  const { showToast } = useToast();
   const greeting = useSyncExternalStore(noopSubscribe, greetingNow, () => "Hello,");
   const week = data.weekScore;
-  // Charts measure their container; mounting one inside a display:none box gives 0x0 warnings.
-  const isLarge = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG_QUERY).matches, () => false);
 
   const score = mode === "week" ? week.overall : data.score;
   // No scan yet: the plan leads and scan-based sections stay out of the way.
   const noScan = data.score == null && !data.metrics.some((m) => m.today != null);
-
-  // One toast per newly reached milestone, then Kin adds one line. It is
-  // persisted as unlocked server-side, so a reload does not repeat it.
-  const newMilestone = data.newMilestones?.[0];
-  const milestoneCount = data.newMilestones?.length || 0;
-  useEffect(() => {
-    if (!newMilestone) return undefined;
-    const more = milestoneCount - 1;
-    showToast({
-      type: "success",
-      title: `Milestone reached: ${newMilestone}`,
-      message: more > 0 ? `And ${more} more in your trophy case.` : "See it in your trophy case.",
-      duration: 6000,
-    });
-    const t = window.setTimeout(() => kinSay(milestoneLine(newMilestone)), 1500);
-    return () => window.clearTimeout(t);
-  }, [newMilestone, milestoneCount, showToast]);
 
   const todayRows = [mirror, checklist, weekRow].filter(Boolean);
 
@@ -248,7 +219,7 @@ export default function TodayView({ data, radar, banner, hero, weekRow = null, m
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={data.photoUrl} alt="Your latest scan" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full object-cover object-center border-2 border-paper shadow-[0_6px_16px_-6px_rgb(var(--tk-ink-rgb)/0.45)]" />
               )}
-              <StreakChip align="right" streak={data.streak} longestStreak={data.longestStreak} weeklyGoal={data.weeklyGoal} trophies={data.trophies} />
+              <StreakChip align="right" streak={data.streak} longestStreak={data.longestStreak} weeklyGoal={data.weeklyGoal} trophiesSlot={trophiesSlot} />
             </div>
           }
         />
@@ -287,8 +258,9 @@ export default function TodayView({ data, radar, banner, hero, weekRow = null, m
 
         <div className="tk-stack min-w-0 lg:sticky lg:top-20">
           <ExploreRows reportReady={data.reportReady} showLeaderboard={showLeaderboard} />
-          {radar && isLarge && (
-            <section className="tk-card p-4 sm:p-5" aria-label="Skin profile">
+          {radar && (
+            // Server-rendered SVG: always in the markup so the side column never changes height after load.
+            <section className="hidden lg:block tk-card p-4 sm:p-5" aria-label="Skin profile">
               <h2 className="tk-section-title mb-1">Skin profile</h2>
               <div className="relative h-60">{radar}</div>
             </section>

@@ -750,3 +750,26 @@ h1, h2, h3, h4, h5, h6 {
 /* Group gap > in-group gap: page sections breathe, content inside stays tight. */
 .tk-stack { display: flex; flex-direction: column; gap: 2rem; }
 @media (max-width: 640px) { .tk-stack { gap: 1.5rem; } }
+
+/* ── Layout-stable loading ────────────────────────────────────────────
+   Content that arrives after first paint eases in; it never snaps. */
+.tk-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -1rem; /* cancels the parent's flex gap while closed */
+  opacity: 0;
+  transition: grid-template-rows 0.38s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+.tk-reveal[data-open="true"] { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+
+@keyframes tkFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.tk-fade-in { animation: tkFadeIn 0.3s ease-out both; }
+
+/* Route change: one short fade, no exit phase, so navigation never waits. */
+@keyframes tkPageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tk-page-in { animation: tkPageIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-reveal { transition: none; }
+  .tk-fade-in, .tk-page-in { animation: none; }
+}

@@ -18,7 +18,7 @@ export default function NextActionHero({ plan }) {
 
   if (!plan) {
     return (
-      <section data-tour="plan-card" aria-label="Next step" className="tk-hero p-5 sm:p-7">
+      <section data-tour="plan-card" aria-label="Next step" className="tk-hero p-5 sm:p-7 min-h-[11.5rem] sm:min-h-[13rem]">
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/80">Start here</p>
         <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold leading-tight">Build your plan</h2>
         <p className="mt-2 text-sm sm:text-base text-white/85 max-w-md">
@@ -73,7 +73,7 @@ export default function NextActionHero({ plan }) {
   }
 
   return (
-    <section data-tour="plan-card" aria-label="Next step" className="tk-hero p-5 sm:p-7">
+    <section data-tour="plan-card" aria-label="Next step" className="tk-hero p-5 sm:p-7 min-h-[11.5rem] sm:min-h-[13rem]">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/80">{eyebrow}</p>
       <h2 className="mt-1.5 text-2xl sm:text-3xl font-semibold leading-tight flex items-center gap-2">
         {left === 0 && plan.prompt === "none" && <Check size={24} strokeWidth={3} aria-hidden="true" />}

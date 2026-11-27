@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getLatestData, getReportStatus } from "@/app/lib/actions";
 import { getActivePlan } from "@/app/lib/plan-actions";
 import WeekDots from "@/app/plan/WeekDots";
@@ -15,6 +16,9 @@ import ReportReadyPrompt from "./ReportReadyPrompt";
 import StreakPhotoBanner from "./StreakPhotoBanner";
 import TodayView from "./TodayView";
 import ReportStatusSeed from "./ReportStatusSeed";
+import TrophyPanel from "./TrophyPanel";
+import MilestoneToasts from "./MilestoneToasts";
+import { HeroSkeleton } from "./DashboardSkeletons";
 import MirrorCheck from "./MirrorCheck";
 import EarnedScanCard from "./EarnedScanCard";
 import ScanInvite from "./ScanInvite";
@@ -29,16 +33,47 @@ export const dynamic = "force-dynamic";
 
 const DASHBOARD_SELFIE_LIMIT = 20;
 
-async function DashboardContent() {
-    // Everything the page needs is requested at once; the user lookup is shared
-    // between the three through React's request cache.
-    const [latest, reportStatus, planRes] = await Promise.all([
-        getLatestData(null, { selfieLimit: DASHBOARD_SELFIE_LIMIT }),
-        getReportStatus(),
-        getActivePlan(),
-    ]);
-    const { user, latestSelfie, latestAnalyzedSelfie, allSelfies, realAge, weeklyAverage, todayRoutineLog, todayRoutine, achievementStats, activity, newlyUnlockedTitles, lifestyleLogs, mirror } = latest;
+/** The hero needs the coach-synced plan (the slowest read), so it streams in after the rest. */
+async function HeroSlot({ planPromise, steps }) {
+    const planRes = await planPromise.catch(() => null);
     const plan = planRes?.success ? planRes.plan : null;
+    const heroPlan = plan
+        ? {
+              expired: Boolean(plan.expired),
+              prompt: plan.prompt,
+              monthIndex: plan.monthIndex,
+              totalMonths: plan.totalMonths,
+              day: plan.day,
+              durationDays: plan.durationDays,
+              phaseName: plan.phase?.name || "",
+              am: steps.am,
+              pm: steps.pm,
+          }
+        : null;
+    return <NextActionHero plan={heroPlan} />;
+}
+
+/** Milestones are worked out in parallel and only shown inside the streak panel. */
+async function TrophiesSlot({ achievementsPromise }) {
+    const result = await achievementsPromise.catch(() => null);
+    return <TrophyPanel trophies={result?.achievementStats ?? null} />;
+}
+
+async function MilestonesSlot({ achievementsPromise }) {
+    const result = await achievementsPromise.catch(() => null);
+    return <MilestoneToasts titles={result?.newlyUnlockedTitles ?? []} />;
+}
+
+async function DashboardContent() {
+    // Everything starts at once. The page paints as soon as the core data is in;
+    // the coach-synced plan (hero) and the achievements stream in behind it.
+    const latestP = getLatestData(null, { selfieLimit: DASHBOARD_SELFIE_LIMIT, deferAchievements: true });
+    const planPromise = getActivePlan();
+    planPromise.catch(() => {}); // handled in HeroSlot; avoids an unhandled-rejection warning meanwhile
+    const [latest, reportStatus] = await Promise.all([latestP, getReportStatus()]);
+    const { user, latestSelfie, latestAnalyzedSelfie, allSelfies, realAge, weeklyAverage, todayRoutineLog, todayRoutine, activity, lifestyleLogs, mirror, planPreview, achievementsPromise } = latest;
+    // The unsynced view is enough for everything except the hero: day counts, baseline and focus don't depend on ladder steps.
+    const plan = planPreview;
 
     // Today's step counts come from the plan when there is one (not the scan).
     const sourceData = { ...(latestAnalyzedSelfie || latestSelfie || {}), amRoutine: plan ? todayRoutine.am : [], pmRoutine: plan ? todayRoutine.pm : [] };
@@ -50,9 +85,7 @@ async function DashboardContent() {
         realAge,
         weeklyAverage,
         todayRoutineLog,
-        achievementStats,
         activity,
-        newlyUnlockedTitles,
         reportReady: Boolean(reportStatus?.ready),
     });
 
@@ -115,25 +148,15 @@ async function DashboardContent() {
         latestSelfie?.isAnalyzed === false && { id: "streakPhoto", node: <StreakPhotoBanner latestSelfie={latestSelfie} user={user} /> },
     ].filter(Boolean);
 
-    const heroPlan = plan
-        ? {
-              expired: Boolean(plan.expired),
-              prompt: plan.prompt,
-              monthIndex: plan.monthIndex,
-              totalMonths: plan.totalMonths,
-              day: plan.day,
-              durationDays: plan.durationDays,
-              phaseName: plan.phase?.name || "",
-              am: { done: summary.plan.amDone, total: summary.plan.amTotal },
-              pm: { done: summary.plan.pmDone, total: summary.plan.pmTotal },
-          }
-        : null;
     const stepsTotal = summary.plan.amTotal + summary.plan.pmTotal;
     const weekData = activity ? { steps: activity.weekSteps, todayIndex: activity.weekTodayIndex } : null;
 
     return (
         <div className="tk-container pt-1 sm:pt-4 pb-10">
             <ReportStatusSeed status={reportStatus} />
+            <Suspense fallback={null}>
+                <MilestonesSlot achievementsPromise={achievementsPromise} />
+            </Suspense>
             {modal === "announcement" && <AnnouncementModal id={CURRENT_ANNOUNCEMENT.id} />}
             {modal === "planLength" && <PlanLengthModal />}
             <TodayView
@@ -142,7 +165,16 @@ async function DashboardContent() {
                 // Extras appear once the user has shown up a few times.
                 showLeaderboard={(user?.routineDays || 0) >= 3}
                 banner={bannerItems.length > 0 ? <BannerQueue items={bannerItems} /> : null}
-                hero={<NextActionHero plan={heroPlan} />}
+                hero={
+                    <Suspense fallback={<HeroSkeleton />}>
+                        <HeroSlot planPromise={planPromise} steps={{ am: { done: summary.plan.amDone, total: summary.plan.amTotal }, pm: { done: summary.plan.pmDone, total: summary.plan.pmTotal } }} />
+                    </Suspense>
+                }
+                trophiesSlot={
+                    <Suspense fallback={null}>
+                        <TrophiesSlot achievementsPromise={achievementsPromise} />
+                    </Suspense>
+                }
                 weekRow={plan && weekData && stepsTotal > 0 ? (
                     <section aria-label="This week">
                         <h3 className="text-[15px] font-semibold text-primary mb-3">This week</h3>

@@ -536,7 +536,7 @@ export default function Companion() {
     )}
     <div
       data-kin-ignore
-      className="fixed z-[55] select-none"
+      className="fixed z-[55] select-none tk-fade-in"
       style={{
         left: wheel ? wheel.cx - SIZE / 2 : pos.x,
         top: wheel ? wheel.cy - SIZE / 2 : pos.y,

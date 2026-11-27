@@ -1,4 +1,5 @@
 import { AuthProvider } from "./context/AuthContext";
+import { auth } from "@/auth";
 import { PwaProvider } from "./context/PwaContext";
 import { Outfit, Playfair_Display } from "next/font/google";
 import { headers, cookies } from "next/headers";
@@ -128,6 +129,8 @@ export default async function RootLayout({ children }) {
   const cookieStore = await cookies();
   const saved = cookieStore.get("tk-theme")?.value;
   const theme = ["rose", "terracotta"].includes(saved) ? saved : "sage";
+  // Same JWT check the proxy and server actions use; hands the client its session up front.
+  const session = await auth().catch(() => null);
   const initialAuthed = cookieStore
     .getAll()
     .some((c) => c.value && SESSION_COOKIES.some((n) => c.name === n || c.name.startsWith(`${n}.`)));
@@ -135,7 +138,7 @@ export default async function RootLayout({ children }) {
     <html lang="en" dir="ltr" data-theme={theme} className={`${outfit.variable} ${playfair.variable} h-full`}>
       <body className="tk-body min-h-screen min-h-[100dvh] flex flex-col">
         <PwaProvider>
-        <AuthProvider>
+        <AuthProvider session={session ?? null}>
           <ToastProvider>
             <MotionProvider>
               <AppShell initialAuthed={initialAuthed}>{children}</AppShell>

@@ -38,6 +38,12 @@ export default function BannerQueue({ items }) {
     () => ""
   );
   const active = items.find((i) => i.id === activeId);
-  if (!active) return null;
-  return <div key={active.id}>{active.node}</div>;
+  // The banner is chosen on the device (dismissals live in localStorage), so it
+  // can only appear after hydration. Opening a 0fr -> 1fr grid row lets it ease
+  // in instead of shoving the page down in one jump.
+  return (
+    <div className="tk-reveal" data-open={active ? "true" : "false"} aria-hidden={active ? undefined : true}>
+      <div className="min-h-0 overflow-hidden">{active ? <div key={active.id}>{active.node}</div> : null}</div>
+    </div>
+  );
 }

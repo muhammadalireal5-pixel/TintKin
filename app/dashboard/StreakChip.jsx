@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Flame, Share2, Trophy, ChevronRight, X } from "lucide-react";
+import { Flame, Share2, X } from "lucide-react";
 import WeeklyGoalRing from "./WeeklyGoalRing";
 import StreakShare from "./StreakShare";
 
@@ -11,7 +11,7 @@ import StreakShare from "./StreakShare";
  * panel with the rest (this week's goal, milestones, share), so the Today
  * screen only spends a line on it.
  */
-export default function StreakChip({ align = "left", streak, longestStreak, weeklyGoal, trophies }) {
+export default function StreakChip({ align = "left", streak, longestStreak, weeklyGoal, trophiesSlot = null }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
 
@@ -76,33 +76,7 @@ export default function StreakChip({ align = "left", streak, longestStreak, week
               </div>
             </div>
           )}
-          {trophies?.totalCount > 0 && (
-            <Link href="/progress" className="mt-2 flex items-center gap-2 rounded-xl bg-blush/70 px-3 py-2.5 text-sm text-primary hover:bg-blush transition-colors">
-              <Trophy size={15} className="text-accent" />
-              <span className="flex-1">{trophies.unlockedCount} of {trophies.totalCount} milestones reached</span>
-              <ChevronRight size={15} className="text-muted" />
-            </Link>
-          )}
-          {trophies?.next && (
-            <div className="mt-2 rounded-xl bg-blush/70 px-3 py-2.5" aria-label="Next milestone">
-              <p className="tk-eyebrow">Next up</p>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <p className="text-sm font-medium text-primary truncate">{trophies.next.title}</p>
-                <p className="text-xs text-muted tabular-nums shrink-0">{trophies.next.progress}</p>
-              </div>
-              <span
-                className="mt-1.5 block h-1.5 rounded-full bg-line overflow-hidden"
-                role="progressbar"
-                aria-label={`${trophies.next.title} progress`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={trophies.next.percent}
-              >
-                <span className="block h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${trophies.next.percent}%` }} />
-              </span>
-              <p className="mt-1.5 text-xs text-muted leading-snug">{trophies.next.description}</p>
-            </div>
-          )}
+          {trophiesSlot}
           <Link href="/share" className="tk-pill-btn tk-btn-soft w-full mt-3 px-4 py-2 text-sm">
             <Share2 size={14} /> Share my progress
           </Link>
