@@ -1,10 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import crypto from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
-import { getAuthenticatedUser, findSessionUser, SESSION_EXPIRED_PATH } from "@/app/lib/auth-server";
-import { connectDb, User, JournalEntry, ProductCheck } from "./mongoose";
+import { requireSessionUser } from "@/app/lib/auth-server";
+import { User, JournalEntry, ProductCheck } from "./mongoose";
 import { checkRateLimit } from "./rate-limit";
 import { findActivePlan } from "./plan";
 import { getBaseUrl } from "./url";
@@ -18,14 +17,7 @@ import {
 import { INGREDIENT_CLASSES } from "@/lib/plan/knowledge";
 import { SHELF_MAX } from "@/lib/plan/shelf";
 
-async function getUser() {
-  await connectDb();
-  const decoded = await getAuthenticatedUser().catch(() => null);
-  if (!decoded) redirect("/sign-in");
-  const user = await findSessionUser(decoded);
-  if (!user) redirect(SESSION_EXPIRED_PATH);
-  return user;
-}
+const getUser = () => requireSessionUser();
 
 const rethrowRedirect = (err) => {
   if (err?.digest?.startsWith?.("NEXT_REDIRECT")) throw err;

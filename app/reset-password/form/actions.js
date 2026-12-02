@@ -24,7 +24,7 @@ export async function submitNewPassword(newPassword) {
   try {
     const cookieStore = await cookies();
     const sessionCookie = cookieStore.get("reset-session");
-    
+
     if (!sessionCookie || !sessionCookie.value) {
       return { success: false, error: "Session expired. Please request a new reset link." };
     }
@@ -50,7 +50,7 @@ export async function submitNewPassword(newPassword) {
       const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
         signal: AbortSignal.timeout(3000)
       });
-      
+
       if (res.ok) {
         const data = await res.text();
         const isBreached = data.split('\n').some(line => line.startsWith(suffix));
@@ -71,7 +71,7 @@ export async function submitNewPassword(newPassword) {
 
     const cleanEmail = userEmail.toLowerCase().trim();
     const passwordHash = await hashPassword(newPassword);
-    
+
     // Bumping sessionVersion signs out every existing session, including any
     // held by whoever knew the old password.
     await User.updateOne(

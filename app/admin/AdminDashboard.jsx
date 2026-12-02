@@ -7,27 +7,7 @@ import {
 } from 'lucide-react';
 import { adminAddExtraScans, migrateImagesToAuthenticated, previewRefund, adminIssueRefund, listCreditOrders, adminIssueCreditRefund } from "@/app/lib/actions";
 import { useToast } from "@/app/components/ToastProvider";
-
-const formatRelativeTime = (dateString) => {
-  const d = new Date(dateString);
-  if (isNaN(d.getTime())) return "Unknown";
-  const now = new Date();
-  const diffMs = now - d;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHrs = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHrs / 24);
-
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHrs < 24) return `${diffHrs}h ago`;
-  return `${diffDays}d ago`;
-};
-
-const formatDate = (dateString) => {
-  if (!dateString) return 'N/A';
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric'
-  }).format(new Date(dateString));
-};
+import { formatDate, formatRelativeTime } from "@/lib/utils/date";
 
 const getInitials = (firstName, lastName, email) => {
   if (firstName && lastName) return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -191,12 +171,12 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
 
   const handleChangeTier = async (userId, newTier) => {
     if (togglingMap[userId]) return;
-    
+
     const previousTier = users.find(u => u._id === userId)?.tier || 'free';
     const previousIsSubscribed = users.find(u => u._id === userId)?.isSubscribed || false;
 
-    setUsers(currentUsers => 
-      currentUsers.map(u => 
+    setUsers(currentUsers =>
+      currentUsers.map(u =>
         u._id === userId ? { ...u, tier: newTier, isSubscribed: (newTier === 'standard' || newTier === 'premium') } : u
       )
     );
@@ -210,7 +190,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
       });
 
       if (!res.ok) throw new Error('Failed to update tier');
-      
+
       showToast({ type: 'success', title: 'Tier Updated', message: `User moved to ${newTier}.` });
     } catch {
       setUsers(currentUsers =>
@@ -227,12 +207,12 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
   const handleAddExtraScans = async (userId, amount) => {
     if (togglingMap[userId]) return;
     setTogglingMap(prev => ({ ...prev, [userId]: true }));
-    
+
     try {
       const res = await adminAddExtraScans(userId, amount);
       if (res?.success) {
-        setUsers(currentUsers => 
-          currentUsers.map(u => 
+        setUsers(currentUsers =>
+          currentUsers.map(u =>
             u._id === userId ? { ...u, extraScans: res.extraScans } : u
           )
         );
@@ -321,11 +301,11 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
 
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
-      const searchMatch = 
+      const searchMatch =
         (user.firstName?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
         (user.lastName?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
         (user.email?.toLowerCase() || '').includes(searchTerm.toLowerCase());
-      
+
       let filterMatch = true;
       if (filter === 'Active') filterMatch = user.isActive;
       if (filter === 'Inactive') filterMatch = !user.isActive;
@@ -338,7 +318,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
   const renderDetails = (user) => (
       <div className="px-4 sm:px-6 py-5 sm:py-6 border-l-2 border-accent ml-[2px] animate-in slide-in-from-top-2 fade-in duration-300">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-          
+
           <div className="space-y-4">
             <h4 className="text-sm font-medium text-[var(--tk-text-faint)] uppercase tracking-wider flex items-center gap-2">
               <Sparkles size={14} /> Analytics
@@ -513,7 +493,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
 
   return (
     <div className="text-[var(--tk-text-primary)] selection:bg-accent/30" style={{ fontFamily: 'var(--font-body)' }}>
-      
+
       <div className="mb-6 flex items-end justify-between gap-3 pb-3 border-b border-[var(--tk-border-solid)]">
         <div>
           <h1 className="text-2xl md:text-3xl text-[var(--tk-text-primary)]" style={{ fontFamily: 'var(--font-wordmark)' }}>Users</h1>
@@ -545,15 +525,15 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
             className="w-full bg-paper/80 border border-[var(--tk-border-solid)] rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-transparent transition-all placeholder:text-[var(--tk-text-faint)] text-[var(--tk-text-primary)]"
           />
         </div>
-        
+
         <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
           {['All', 'Active', 'Inactive', 'Subscribed'].map(f => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
-                filter === f 
-                  ? 'bg-black text-white shadow-lg shadow-black/10' 
+                filter === f
+                  ? 'bg-black text-white shadow-lg shadow-black/10'
                   : 'bg-paper/60 text-[var(--tk-text-muted)] hover:bg-black/5 hover:text-[var(--tk-text-primary)] border border-[var(--tk-border-solid)]'
               }`}
             >
@@ -673,7 +653,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
                   const isExpanded = expandedRows.has(user._id);
                   return (
                     <React.Fragment key={user._id}>
-                      <tr 
+                      <tr
                         className={`group transition-colors ${idx % 2 === 0 ? 'bg-transparent' : 'bg-black/[0.01]'} hover:bg-black/[0.03]`}
                       >
                         <td className="px-6 py-4">
@@ -731,7 +711,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
                           {formatDate(user.createdAt)}
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <button 
+                          <button
                             onClick={() => toggleExpand(user._id)}
                             className="p-1.5 rounded-lg bg-black/5 hover:bg-black/10 text-[var(--tk-text-muted)] hover:text-[var(--tk-text-primary)] transition-colors"
                           >
@@ -755,7 +735,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
                     <div className="flex flex-col items-center justify-center text-[var(--tk-text-faint)] space-y-3">
                       <AlertCircle size={32} className="opacity-50" />
                       <p>No users found matching your criteria.</p>
-                      <button 
+                      <button
                         onClick={() => { setSearchTerm(''); setFilter('All'); }}
                         className="text-sm text-accent hover:underline font-medium"
                       >
@@ -769,7 +749,7 @@ export default function AdminDashboard({ initialUsers = [], initialStats = {}, r
           </table>
         </div>
       </div>
-      
+
     </div>
   );
 }

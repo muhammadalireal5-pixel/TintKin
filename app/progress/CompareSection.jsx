@@ -89,7 +89,7 @@ export default function CompareSection({ data }) {
       <div aria-hidden="true" style={{ position: "fixed", left: -10000, top: 0 }}>
         <div ref={cardRef} style={{ width: 360, padding: 28, borderRadius: 32, background: "linear-gradient(160deg, #FCF4F2 0%, #F8DCE1 100%)", textAlign: "center" }}>
           <span style={{ fontFamily: "var(--font-wordmark)", fontWeight: 600, fontSize: 32, color: "#6B3342" }}>tintkin</span>
-          <p style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8a6a72", fontWeight: 600, margin: "14px 0 10px" }}>
+          <p style={{ fontSize: 11, letterSpacing: 0, textTransform: "", color: "#8a6a72", fontWeight: 600, margin: "14px 0 10px" }}>
             My skin journey - {cmp.gapLabel}
           </p>
           <div style={{ background: "#fff", border: "1px solid #EFDCDC", borderRadius: 24, padding: "20px 16px" }}>

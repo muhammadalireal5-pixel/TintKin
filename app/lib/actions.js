@@ -401,7 +401,7 @@ export async function checkOnboardingStatus() {
     return { complete: false };
   }
   if (!decoded) return { complete: false };
-  
+
   const user = await findSessionUser(decoded);
   return { complete: user?.onboardingComplete || false };
 }
@@ -781,7 +781,7 @@ export async function analyzeAndSaveSelfie(imageUrl, timezone = "UTC", imageQual
       reportJustUnlocked: report.justUnlocked,
       checkInCompleted,
       quality: { level: confidence.level, issues: confidence.issues },
-    },  ERROR_CODES.AI_ADVICE_UNAVAILABLE, "Biomarker scores captured successfully! AI personalized advice is temporarily unavailable and will refresh on your next scan.");
+    },  ERROR_CODES.AI_ADVICE_UNAVAILABLE, "Biomarker scores captured successfully. AI personalized advice is temporarily unavailable and will refresh on your next scan.");
   } catch (err) {
     if (extraScanConsumed && !selfieCreated) {
       await User.findByIdAndUpdate(user._id, { $inc: { extraScans: 1 } }).catch(() => {});
@@ -813,7 +813,6 @@ export async function analyzeAndSaveSelfie(imageUrl, timezone = "UTC", imageQual
     );
   }
 }
-
 
 const SELFIE_LIST_FIELDS = "takenAt isAnalyzed overallScore skinAge scores quality";
 const MAX_SELFIE_PAGE_SIZE = 100;
@@ -1115,13 +1114,13 @@ export async function getLatestData(timezone = null, options = {}) {
   // allSelfies is always the SELFIE_LIST_FIELDS projection (no imageUrl);
   // only latestSelfie/latestAnalyzedSelfie carry a signable image.
 
-  const data = { 
-    user, 
-    latestSelfie, 
-    latestAnalyzedSelfie, 
-    allSelfies, 
-    lifestyleLogs, 
-    realAge, 
+  const data = {
+    user,
+    latestSelfie,
+    latestAnalyzedSelfie,
+    allSelfies,
+    lifestyleLogs,
+    realAge,
     weeklyAverage,
     todayRoutineLog,
     todayRoutine,
@@ -1265,7 +1264,7 @@ export async function runWhatIfSim(interventionsA = [], interventionsB = [], lab
           return errorResult(
             ERROR_CODES.SIM_LIMIT,
             simLimit === 1 && effectiveTier(user) === 'free'
-              ? "You've used your 1 free simulation for this month. Upgrade to Standard or Pro, or buy credits, for more!"
+              ? "You've used your 1 free simulation for this month. Upgrade to Standard or Pro, or buy credits, for more."
               : `You've used all ${simLimit} simulations for this month.`,
             { error: "SIM_LIMIT" }
           );
@@ -1299,8 +1298,8 @@ export async function runWhatIfSim(interventionsA = [], interventionsB = [], lab
       await rollbackSimQuota();
       return errorResult(
         ERROR_CODES.NO_BASELINE,
-        "No photo available to run the AI simulation on!",
-        { error: "No photo available to run the AI simulation on!" }
+        "No photo available to run the simulation on.",
+        { error: "No photo available to run the simulation on." }
       );
     }
 
@@ -1345,13 +1344,13 @@ export async function runWhatIfSim(interventionsA = [], interventionsB = [], lab
           intensities[concern] = Math.min(max, min + benefit / 8);
         }
       }
-      
+
       let finalUrl = simSourceUrl;
       if (interventions.length === 0 && finalUrl) {
         // Apply the same crop that simulateSkin uses to ensure Slider alignment
         finalUrl = applyFaceCropToCloudinary(finalUrl, 1.05, SIM_CROP_OPTIONS);
       }
-      
+
       if (interventions.length > 0) {
         // Ensure at least minor simulation intensity so YouCam API requirement is satisfied
         if (Object.keys(intensities).length === 0) {
@@ -1427,14 +1426,14 @@ export async function runWhatIfSim(interventionsA = [], interventionsB = [], lab
 
     await User.findByIdAndUpdate(user._id, { $addToSet: { badges: "future_gazer" } }).catch(() => {});
 
-    return okResult({ 
-      id: simRecord._id.toString(), 
-      scenarioA, 
-      scenarioB, 
-      deltas, 
+    return okResult({
+      id: simRecord._id.toString(),
+      scenarioA,
+      scenarioB,
+      deltas,
       inputs,
       reliability,
-      targetAge: realAge + TARGET_YEARS 
+      targetAge: realAge + TARGET_YEARS
     });
   } catch (err) {
     console.error("[runWhatIfSim] failed:", err);
@@ -1467,7 +1466,7 @@ export async function updateSimulationPrivacy(simId, keepPhoto) {
     await connectDb();
     const decoded = await getAuthenticatedUser();
     if (!decoded) return { success: false, error: "Please sign in again to continue." };
-    
+
     const user = await findSessionUser(decoded);
     if (!user) return { success: false, error: "We couldn't find your account. Try signing in again." };
 
@@ -1540,15 +1539,15 @@ export async function completeOnboarding(data) {
     }
 
     const { birthDate: parsedDate, sex: normalizedSex, skinType: normalizedSkinType, goals: validGoals, customGoal: cleanCustomGoal, skinProfile, countryCode, profileVersion } = validation.sanitized;
-    
+
     const targetUser = await findSessionUser(decoded);
 
     const updateFields = {
       email: decoded.email ? decoded.email.toLowerCase().trim() : undefined,
       birthDate: parsedDate,
-      sex: normalizedSex, 
-      skinType: normalizedSkinType, 
-      goals: validGoals, 
+      sex: normalizedSex,
+      skinType: normalizedSkinType,
+      goals: validGoals,
       customGoal: cleanCustomGoal,
       onboardingComplete: true,
       // Only the goal-first flow sets these; the original flow leaves them alone.
@@ -1717,7 +1716,7 @@ export async function getSavedSimulations() {
     const sims = await Simulation.find({ userId: user._id })
       .sort({ createdAt: -1 })
       .lean();
-    
+
     return {
       success: true,
       simulations: sims.map(sim => ({
@@ -1796,7 +1795,7 @@ export async function getWeeklyHistory() {
       start.setDate(start.getDate() - day + 1);
       const end = new Date(start);
       end.setDate(end.getDate() + 6);
-      
+
       const weekKey = start.getTime();
       if (!weeksMap.has(weekKey)) {
         weeksMap.set(weekKey, {
@@ -2130,7 +2129,7 @@ export async function saveLocation(locationData) {
   try {
     const user = await getDbUser();
     if (!user) return { success: false, error: "Please sign in again to continue." };
-    
+
     let { lat, lng, city, country, countryCode } = locationData || {};
 
     if (lat && lng && (!city || !country)) {
@@ -2335,9 +2334,9 @@ export async function updateUserTier(tier) {
     // In production, direct client-side upgrading can be locked down
     const demoMode = process.env.ENABLE_DEMO_TIER_SWITCHING === "true";
     if (!demoMode && tier !== TIERS.FREE) {
-      return { 
-        success: false, 
-        error: "Direct tier switching is disabled. Subscriptions must be processed via the checkout portal." 
+      return {
+        success: false,
+        error: "Direct tier switching is disabled. Subscriptions must be processed via the checkout portal."
       };
     }
 
@@ -2753,7 +2752,7 @@ export async function generateReport(prevState, formData) {
 
     return {
       success: true,
-      message: "Report generated successfully!",
+      message: "Report generated",
       report: {
         id: reportDoc._id.toString(),
         type: reportDoc.type,

@@ -1,3 +1,4 @@
+import { PAYMENTS_ENABLED } from "@/lib/constants/payments";
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { createCheckouts } from "@polar-sh/sdk/2026-10/services/checkouts";
@@ -12,6 +13,10 @@ import { getPolarClient } from "@/lib/utils/polar";
 // passing `units` so Polar charges pricePerCreditCents * credits itself —
 // we never compute or trust a client-supplied price.
 export async function GET(request) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: "Demo feature: payments are turned off." }, { status: 403 });
+  }
+
   const creditsParam = request.nextUrl.searchParams.get("credits");
   const credits = Number(creditsParam);
 

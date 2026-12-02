@@ -36,7 +36,7 @@ export default function FirstWeekChecklist({ items }) {
         aria-valuemax={100}
         aria-valuenow={pct}
       >
-        <span className="block h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${pct}%` }} />
+        <span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </span>
       {next.href ? (
         <Link href={next.href} className="mt-3 flex items-center gap-3 group">{nextRow}</Link>

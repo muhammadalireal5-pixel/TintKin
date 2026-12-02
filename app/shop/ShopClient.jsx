@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import PageHeader from "@/app/components/ui/PageHeader";
 import { useToast } from "@/app/components/ToastProvider";
 import { CREDIT_COST } from "@/lib/constants/credits";
+import { DEMO_FEATURE_TOAST } from "@/lib/constants/payments";
 
 function conversionLine(credits) {
     const scans = Math.floor(credits / CREDIT_COST.scan);
@@ -17,12 +18,8 @@ function conversionLine(credits) {
 // a callback closed over inside the parent's list .map() (the React Compiler
 // flags mutating window.location from a render-time list callback).
 function CreditPackRow({ pack }) {
-    const [isLoading, setIsLoading] = useState(false);
-
-    const handleBuy = () => {
-        setIsLoading(true);
-        window.location.href = `/api/checkout/credits?productId=${pack.polarProductId}`;
-    };
+    const { showToast } = useToast();
+    const handleBuy = () => showToast(DEMO_FEATURE_TOAST);
 
     return (
         <li className="flex items-center gap-3">
@@ -32,10 +29,9 @@ function CreditPackRow({ pack }) {
             </div>
             <button
                 onClick={handleBuy}
-                disabled={!pack.polarProductId || isLoading}
-                className="tk-pill-btn tk-btn-soft shrink-0 min-h-11 px-5 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="tk-pill-btn tk-btn-soft shrink-0 min-h-11 px-5 flex items-center justify-center gap-2 text-sm"
             >
-                {isLoading ? "Redirecting…" : <>Buy <ArrowRight size={16} aria-hidden="true" /></>}
+                Buy <ArrowRight size={16} aria-hidden="true" />
             </button>
         </li>
     );
@@ -43,7 +39,7 @@ function CreditPackRow({ pack }) {
 
 function CustomAmountCard({ pricePerCreditCents, minCustomCredits, maxCustomCredits }) {
     const [credits, setCredits] = useState(minCustomCredits);
-    const [isLoading, setIsLoading] = useState(false);
+    const { showToast } = useToast();
 
     const clamp = (n) => {
         if (!Number.isFinite(n)) return minCustomCredits;
@@ -52,10 +48,7 @@ function CustomAmountCard({ pricePerCreditCents, minCustomCredits, maxCustomCred
 
     const priceCents = Math.round(credits * pricePerCreditCents);
 
-    const handleBuy = () => {
-        setIsLoading(true);
-        window.location.href = `/api/checkout/credits/custom?credits=${credits}`;
-    };
+    const handleBuy = () => showToast(DEMO_FEATURE_TOAST);
 
     return (
         <section className="tk-card p-5 sm:p-6" aria-label="Custom amount">
@@ -80,10 +73,9 @@ function CustomAmountCard({ pricePerCreditCents, minCustomCredits, maxCustomCred
                 </p>
                 <button
                     onClick={handleBuy}
-                    disabled={isLoading}
-                    className="tk-pill-btn tk-btn-primary shrink-0 min-h-11 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="tk-pill-btn tk-btn-primary shrink-0 min-h-11 flex items-center justify-center gap-2 text-sm"
                 >
-                    {isLoading ? "Redirecting…" : <>Buy <ArrowRight size={16} aria-hidden="true" /></>}
+                    Buy <ArrowRight size={16} aria-hidden="true" />
                 </button>
             </div>
             <p className="text-xs text-muted mt-3">
@@ -120,7 +112,7 @@ export default function ShopClient({ creditBalance, packs, pricePerCreditCents, 
 
             <div className="tk-stack">
                 <section className="tk-hero p-6 tk-pop" aria-label="Your balance">
-                    <p className="relative text-xs font-semibold uppercase tracking-[0.08em] text-white/80">Your balance</p>
+                    <p className="relative text-xs font-semibold text-white/80">Your balance</p>
                     <p className="relative mt-1 text-4xl font-semibold">{creditBalance} <span className="text-base font-medium text-white/80">credits</span></p>
                     <p className="relative mt-1 text-sm text-white/85">{conversionLine(creditBalance)}</p>
                 </section>

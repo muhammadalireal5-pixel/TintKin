@@ -65,10 +65,10 @@ export default function WhatIfPage() {
   const reliabilityText = result ? reliabilityNote(reliability, { legacy: !reliability }) : "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  
+
   const [customImageUrl, setCustomImageUrl] = useState(null);
   const [customImageUploading, setCustomImageUploading] = useState(false);
-  
+
   const [keepPhoto, setKeepPhoto] = useState(false);
   const [isSavingPrivacy, setIsSavingPrivacy] = useState(false);
   const [simConfirmed, setSimConfirmed] = useState(false);
@@ -111,7 +111,7 @@ export default function WhatIfPage() {
 
     setCustomImageUploading(true);
     setError("");
-    
+
     try {
       const res = await uploadSelfie(file);
       if (res.success && res.url) {
@@ -149,7 +149,7 @@ export default function WhatIfPage() {
         if (!d.latestSelfie || !d.latestSelfie.imageUrl || !d.latestSelfie.scores || typeof d.latestSelfie.scores.wrinkles !== "number") {
           setHasSelfie(false);
         }
-        
+
         if (Array.isArray(d.recommendedProducts) && d.recommendedProducts.length > 0) {
           setProducts(d.recommendedProducts);
         }
@@ -174,7 +174,7 @@ export default function WhatIfPage() {
   useEffect(() => {
   if (result) {
     const resultsElement = document.getElementById("simulation-results");
-    
+
     if (resultsElement) {
       resultsElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -217,11 +217,11 @@ export default function WhatIfPage() {
     } else if (simMode === "custom") {
       interventionsA = customListA.map((i) => products[i]).filter(Boolean);
       interventionsB = customListB.map((i) => products[i]).filter(Boolean);
-      labelA = customListA.length > 0 
-        ? `Scenario A (${customListA.map(i => products[i]?.type).join(", ")})` 
+      labelA = customListA.length > 0
+        ? `Scenario A (${customListA.map(i => products[i]?.type).join(", ")})`
         : "No Products";
-      labelB = customListB.length > 0 
-        ? `Scenario B (${customListB.map(i => products[i]?.type).join(", ")})` 
+      labelB = customListB.length > 0
+        ? `Scenario B (${customListB.map(i => products[i]?.type).join(", ")})`
         : "Without Routine";
     }
 
@@ -258,7 +258,7 @@ export default function WhatIfPage() {
   const confirmDeleteSim = async () => {
     if (!simToDelete) return;
     const id = simToDelete;
-    
+
     setDeleteModalOpen(false);
     setSimToDelete(null);
 
@@ -284,7 +284,7 @@ export default function WhatIfPage() {
     setIsSavingPrivacy(true);
     const res = await updateSimulationPrivacy(result.id, keepPhoto);
     setIsSavingPrivacy(false);
-    
+
     if (res.success) {
       setSimConfirmed(true);
       // Now that it's confirmed, add it to the visible "Saved Simulations"
@@ -326,26 +326,26 @@ export default function WhatIfPage() {
             <p className="relative text-white/85 text-sm mb-5 max-w-md mx-auto">
               {customImageUrl ? "You've successfully added a photo for this simulation." : "Take or upload a photo to visualize skin improvements."}
             </p>
-            
+
             {!customImageUrl && (
               <div className="flex flex-col sm:flex-row justify-center gap-3">
                 <label className="tk-hero-btn relative cursor-pointer">
                   {customImageUploading ? "Uploading..." : "Take / Upload Photo"}
-                  <input 
-                    type="file" 
-                    accept="image/*" 
-                    className="hidden" 
-                    onChange={handleCustomPhotoSelected} 
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleCustomPhotoSelected}
                     disabled={customImageUploading}
                   />
                   {!customImageUploading && <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>}
                 </label>
               </div>
             )}
-            
+
             {customImageUrl && (
-              <button 
-                onClick={() => setCustomImageUrl(null)} 
+              <button
+                onClick={() => setCustomImageUrl(null)}
                 className="relative text-xs text-white/85 hover:text-white transition-colors underline underline-offset-2"
               >
                 Use a different photo
@@ -360,11 +360,11 @@ export default function WhatIfPage() {
             </div>
             <label className="tk-pill-btn tk-btn-ghost text-xs py-2 inline-flex items-center gap-2 cursor-pointer transition-colors">
               {customImageUploading ? "Uploading..." : "Upload New Photo"}
-              <input 
-                type="file" 
-                accept="image/*" 
-                className="hidden" 
-                onChange={handleCustomPhotoSelected} 
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleCustomPhotoSelected}
                 disabled={customImageUploading}
               />
             </label>
@@ -383,7 +383,7 @@ export default function WhatIfPage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => setSimMode("single")}
-              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-all flex flex-col items-center gap-1.5 border cursor-pointer ${
+              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-colors flex flex-col items-center gap-1.5 border cursor-pointer ${
                 simMode === "single"
                   ? "bg-accent-soft text-accent-deep border-accent shadow-sm"
                   : "bg-paper text-primary border-line hover:border-accent/40"
@@ -395,7 +395,7 @@ export default function WhatIfPage() {
 
             <button
               onClick={() => setSimMode("compare")}
-              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-all flex flex-col items-center gap-1.5 border cursor-pointer ${
+              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-colors flex flex-col items-center gap-1.5 border cursor-pointer ${
                 simMode === "compare"
                   ? "bg-accent-soft text-accent-deep border-accent shadow-sm"
                   : "bg-paper text-primary border-line hover:border-accent/40"
@@ -407,7 +407,7 @@ export default function WhatIfPage() {
 
             <button
               onClick={() => setSimMode("full")}
-              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-all flex flex-col items-center gap-1.5 border cursor-pointer ${
+              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-colors flex flex-col items-center gap-1.5 border cursor-pointer ${
                 simMode === "full"
                   ? "bg-accent-soft text-accent-deep border-accent shadow-sm"
                   : "bg-paper text-primary border-line hover:border-accent/40"
@@ -419,7 +419,7 @@ export default function WhatIfPage() {
 
             <button
               onClick={() => setSimMode("custom")}
-              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-all flex flex-col items-center gap-1.5 border cursor-pointer ${
+              className={`py-3 px-4 rounded-2xl text-xs font-semibold transition-colors flex flex-col items-center gap-1.5 border cursor-pointer ${
                 simMode === "custom"
                   ? "bg-accent-soft text-accent-deep border-accent shadow-sm"
                   : "bg-paper text-primary border-line hover:border-accent/40"
@@ -457,18 +457,18 @@ export default function WhatIfPage() {
                 <div
                   key={idx}
                   className={`
-                    tk-card rounded-3xl p-5 flex flex-col justify-between transition-all duration-300 relative overflow-hidden group border
+                    tk-card rounded-3xl p-5 flex flex-col justify-between transition-colors duration-300 relative overflow-hidden group border
                     ${simMode === "single" && isSelectedSingle ? "ring-2 ring-accent shadow-lg border-accent/40 bg-paper scale-[1.02]" : "border-line hover:border-line hover:shadow-md"}
                     ${simMode === "compare" && (isProdA || isProdB) ? "ring-2 ring-cocoa border-cocoa/40 bg-paper scale-[1.02]" : ""}
                   `}
                 >
                   <div className="flex justify-between items-start mb-3 z-10">
                     <div className="flex gap-2 items-center">
-                      <span className="px-3 py-1 bg-accent-soft text-primary text-xs font-semibold rounded-full uppercase tracking-wider">
+                      <span className="px-3 py-1 bg-accent-soft text-primary text-xs font-semibold rounded-full">
                         {prod.type || "Product"}
                       </span>
                       {prod.isCustom && (
-                        <span className="px-2 py-0.5 bg-cocoa/10 text-cocoa tk-text-micro font-bold rounded-full uppercase tracking-wider">
+                        <span className="px-2 py-0.5 bg-cocoa/10 text-cocoa tk-text-micro font-semibold rounded-full">
                           Custom
                         </span>
                       )}
@@ -476,12 +476,12 @@ export default function WhatIfPage() {
                     {simMode === "compare" && (
                       <div className="flex gap-1">
                         {isProdA && (
-                          <span className="px-2 py-0.5 bg-accent text-white tk-text-micro font-bold rounded-md shadow-sm">
+                          <span className="px-2 py-0.5 bg-accent text-white tk-text-micro font-semibold rounded-md shadow-sm">
                             Option A
                           </span>
                         )}
                         {isProdB && (
-                          <span className="px-2 py-0.5 bg-cocoa text-white tk-text-micro font-bold rounded-md shadow-sm">
+                          <span className="px-2 py-0.5 bg-cocoa text-white tk-text-micro font-semibold rounded-md shadow-sm">
                             Option B
                           </span>
                         )}
@@ -489,7 +489,7 @@ export default function WhatIfPage() {
                     )}
                   </div>
 
-                  <div className="relative w-full h-44 rounded-2xl overflow-hidden mb-4 bg-paper border border-line shadow-inner group-hover:scale-[1.01] transition-transform">
+                  <div className="relative w-full h-44 rounded-2xl overflow-hidden mb-4 bg-paper border border-line shadow-inner transition-transform">
                     <ProductImage
                       type={prod.type}
                       alt={prod.formula || prod.type}
@@ -511,7 +511,7 @@ export default function WhatIfPage() {
                     {simMode === "single" && (
                       <button
                         onClick={() => setSelectedSingle(idx)}
-                        className={`w-full py-2.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        className={`w-full py-2.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                           isSelectedSingle
                             ? "bg-accent text-white shadow-sm"
                             : "bg-paper text-primary hover:bg-blush hover:shadow-xs"
@@ -525,7 +525,7 @@ export default function WhatIfPage() {
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           onClick={() => setProdAIndex(idx)}
-                          className={`py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                          className={`py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             isProdA
                               ? "bg-accent text-white shadow-xs"
                               : "bg-paper text-primary hover:bg-blush"
@@ -535,7 +535,7 @@ export default function WhatIfPage() {
                         </button>
                         <button
                           onClick={() => setProdBIndex(idx)}
-                          className={`py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                          className={`py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             isProdB
                               ? "bg-cocoa text-white shadow-xs"
                               : "bg-paper text-primary hover:bg-blush"
@@ -550,7 +550,7 @@ export default function WhatIfPage() {
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           onClick={() => toggleCustomItem(idx, "A")}
-                          className={`py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                          className={`py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             inCustomA
                               ? "bg-accent text-white shadow-xs"
                               : "bg-paper text-muted hover:bg-blush"
@@ -560,7 +560,7 @@ export default function WhatIfPage() {
                         </button>
                         <button
                           onClick={() => toggleCustomItem(idx, "B")}
-                          className={`py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                          className={`py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             inCustomB
                               ? "bg-cocoa text-white shadow-xs"
                               : "bg-paper text-muted hover:bg-blush"
@@ -591,15 +591,15 @@ export default function WhatIfPage() {
                   setUpgradeModalOpen(true);
                 }
               }}
-              className="tk-card rounded-3xl p-5 flex flex-col items-center justify-center text-center border-2 border-dashed border-accent/40 hover:border-accent transition-all min-h-[360px] cursor-pointer group shadow-xs hover:shadow-md relative overflow-hidden"
+              className="tk-card rounded-3xl p-5 flex flex-col items-center justify-center text-center border-2 border-dashed border-accent/40 hover:border-accent transition-colors min-h-[360px] cursor-pointer group shadow-xs hover:shadow-md relative overflow-hidden"
             >
-              <div className="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/20 flex items-center justify-center text-accent mb-4 group-hover:scale-110 transition-transform shadow-xs">
+              <div className="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/20 flex items-center justify-center text-accent mb-4 transition-transform shadow-xs">
                 <Plus size={26} strokeWidth={2.2} />
               </div>
               <div className="flex items-center gap-1.5 mb-2">
                 <h3 className="text-base font-semibold text-primary">Add Custom Product</h3>
                 {userTier !== 'premium' && (
-                  <span className="px-2 py-0.5 bg-accent-soft text-accent tk-text-micro font-bold rounded-full uppercase tracking-wider">
+                  <span className="px-2 py-0.5 bg-accent-soft text-accent tk-text-micro font-semibold rounded-full">
                     Pro
                   </span>
                 )}
@@ -608,7 +608,7 @@ export default function WhatIfPage() {
                 Scan ingredients label from your real skincare products to test custom formulations.
               </p>
               <div className="mt-auto pt-3 border-t border-line w-full">
-                <span className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full text-xs font-semibold bg-paper text-primary group-hover:bg-accent group-hover:text-white transition-all shadow-xs">
+                <span className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full text-xs font-semibold bg-paper text-primary group-hover:bg-accent group-hover:text-white transition-colors shadow-xs">
                   {userTier === 'premium' ? (
                     <>
                       <Sparkles size={14} />
@@ -668,7 +668,7 @@ export default function WhatIfPage() {
                 )}
               </button>
               {quotas && (
-                <div className={`text-xs font-bold px-3 py-1.5 rounded-full ${simBlocked ? 'bg-danger-soft text-danger border border-danger/20' : 'bg-accent-soft text-accent-deep border border-accent/20'}`}>
+                <div className={`text-xs font-semibold px-3 py-1.5 rounded-full ${simBlocked ? 'bg-danger-soft text-danger border border-danger/20' : 'bg-accent-soft text-accent-deep border border-accent/20'}`}>
                   {simBlocked ? 'Monthly simulation limit reached.' : `${quotas.simulations.used}/${quotas.simulations.limit} simulations used`}
                 </div>
               )}
@@ -732,7 +732,7 @@ export default function WhatIfPage() {
                 {result.scenarioA.imageUrl && result.scenarioB.imageUrl ? (
                   <ReactCompareSlider
                     handle={
-                      <ReactCompareSliderHandle 
+                      <ReactCompareSliderHandle
                         buttonStyle={{
                           backdropFilter: 'blur(6px)',
                           background: 'rgba(255, 255, 255, 0.9)',
@@ -754,13 +754,13 @@ export default function WhatIfPage() {
                     </div>
                     <p className="text-primary font-medium text-lg mb-2">Photos Removed for Privacy</p>
                     <p className="text-muted text-sm max-w-md">
-                      You chose not to save the photos for this simulation. 
+                      You chose not to save the photos for this simulation.
                       You can still review the data-driven score projections below!
                     </p>
                   </div>
                 )}
               </div>
-              
+
               <div className="flex items-center justify-center gap-2 py-4 bg-blush/40 text-xs font-medium text-muted">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 8 12 12 16"></polyline><line x1="16" y1="12" x2="8" y2="12"></line></svg>
                 Drag slider to visually compare outcomes {result.targetAge ? `at age ${result.targetAge}` : "after 1 year"}
@@ -781,7 +781,7 @@ export default function WhatIfPage() {
                     Quantitative Impact Analysis
                   </h3>
                 </div>
-                {ageLevel !== "low" && <span className="px-3 py-1 flex items-center gap-1 rounded-full text-xs font-bold bg-accent/20 text-accent border border-accent/30 self-start sm:self-auto">
+                {ageLevel !== "low" && <span className="px-3 py-1 flex items-center gap-1 rounded-full text-xs font-semibold bg-accent/20 text-accent border border-accent/30 self-start sm:self-auto">
                   Skin Age Difference: {ageLevel === "limited" ? "about " : ""}{
                     typeof result.deltas?.skinAge === "number"
                       ? result.deltas.skinAge > 0
@@ -793,7 +793,7 @@ export default function WhatIfPage() {
                   } <Sparkles size={14}/>
                 </span>}
               </div>
-              
+
               <div className="p-4 sm:p-5">
                 {reliabilityText && <p className="mb-3 rounded-xl bg-accent-soft px-3 py-2 text-xs text-accent-deep">{reliabilityText}</p>}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -923,7 +923,7 @@ export default function WhatIfPage() {
                     // user had already chosen to keep).
                     setSimConfirmed(true);
                   }}
-                  className={`tk-card rounded-2xl p-4 text-left border hover:border-accent/40 hover:shadow-lg transition-all group relative ${loading ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                  className={`tk-card rounded-2xl p-4 text-left border hover:border-accent/40 hover:shadow-lg transition-colors group relative ${loading ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
                 >
                   <button
                     onClick={(e) => handleDeleteSim(e, simId)}
@@ -934,7 +934,7 @@ export default function WhatIfPage() {
                   </button>
                   <p className="text-sm font-semibold text-primary mb-3 line-clamp-2 leading-snug pr-8">
                     <span className="text-accent">{sim.scenarioA?.label || sim.name?.split(" vs ")[0] || "Scenario A"}</span>
-                    <br/><span className="tk-text-micro uppercase font-bold text-muted tracking-wider">vs</span><br/>
+                    <br/><span className="tk-text-micro font-semibold text-muted">vs</span><br/>
                     <span className="text-cocoa">{sim.scenarioB?.label || sim.name?.split(" vs ")[1] || "Scenario B"}</span>
                   </p>
                   <div className="h-24 rounded-lg overflow-hidden bg-blush border border-line">
@@ -943,7 +943,7 @@ export default function WhatIfPage() {
                     ) : (
                       <div className="w-full h-full bg-surface flex flex-col items-center justify-center text-accent">
                         <Sparkles size={16} />
-                        <span className="tk-text-micro font-medium mt-1 uppercase tracking-widest opacity-60">Private</span>
+                        <span className="tk-text-micro font-medium mt-1 opacity-60">Private</span>
                       </div>
                     )}
                   </div>
@@ -1025,7 +1025,7 @@ export default function WhatIfPage() {
             </div>
 
             <div className="flex items-center gap-2 mb-1">
-              <span className="tk-text-micro font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent-soft text-accent">
+              <span className="tk-text-micro font-semibold px-2.5 py-0.5 rounded-full bg-accent-soft text-accent">
                 Pro Feature
               </span>
             </div>
@@ -1040,15 +1040,15 @@ export default function WhatIfPage() {
 
             <div className="space-y-2.5 mb-6 bg-paper p-4 rounded-2xl border border-accent/25 text-sm sm:text-xs text-primary">
               <div className="flex items-center gap-2">
-                <span className="text-accent font-bold">✓</span>
+                <span className="text-accent font-semibold">✓</span>
                 <span>Unlimited custom formula label scans</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-accent font-bold">✓</span>
+                <span className="text-accent font-semibold">✓</span>
                 <span>Side-by-side A/B intervention testing</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-accent font-bold">✓</span>
+                <span className="text-accent font-semibold">✓</span>
                 <span>5 full AI aging simulations per month</span>
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import { createContext, useContext, useEffect, useState, useCallback, useSyncExternalStore } from "react";
 
 const PwaContext = createContext({
@@ -10,8 +11,6 @@ const PwaContext = createContext({
 });
 
 export const usePwaInstall = () => useContext(PwaContext);
-
-const emptySubscribe = () => () => {};
 
 function detectStandalone() {
   return (
@@ -46,7 +45,7 @@ function detectIOS() {
 // Fixed for the life of the device — read once on the client, matching
 // the useMounted trick this codebase already uses (see AnimatedModal).
 function useIsIOS() {
-  return useSyncExternalStore(emptySubscribe, detectIOS, () => false);
+  return useSyncExternalStore(noopSubscribe, detectIOS, () => false);
 }
 
 export function PwaProvider({ children }) {

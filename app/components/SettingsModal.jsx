@@ -36,6 +36,7 @@ import { useAuthContext } from "../context/AuthContext";
 import { useCompanionPrefs, updateCompanionPrefs } from "./companion/store";
 import { usePwaInstall } from "../context/PwaContext";
 import { useToast } from "@/app/components/ToastProvider";
+import { DEMO_FEATURE_TOAST } from "@/lib/constants/payments";
 import { SKIN_TYPES } from "@/lib/constants/profile";
 import { TIERS, TIER_NAMES, ACTIVE_SUBSCRIPTION_TIERS } from "@/lib/constants/tiers";
 import { PHOTO_PRIVACY } from "@/lib/constants/privacy";
@@ -73,7 +74,6 @@ export default function SettingsModal({ isOpen, onClose }) {
   const [isSavingPrivacy, setIsSavingPrivacy] = useState(false);
   const [verifyEmailState, setVerifyEmailState] = useState("idle"); // idle | sending | sent
   const [tierChangeState, setTierChangeState] = useState("idle"); // idle | changing
-  const [isOpeningBillingPortal, setIsOpeningBillingPortal] = useState(false);
   const [notifSupported, setNotifSupported] = useState(false);
   const [notifPermission, setNotifPermission] = useState("default");
   const [notifSubscribed, setNotifSubscribed] = useState(false);
@@ -371,23 +371,7 @@ export default function SettingsModal({ isOpen, onClose }) {
     }
   };
 
-  const handleManageBilling = async () => {
-    setIsOpeningBillingPortal(true);
-    try {
-      // An installed Android PWA's standalone window can fail to follow the
-      // eventual redirect out to Polar's customer-portal domain cleanly —
-      // open it in the regular browser instead (see PricingClient.jsx's
-      // goToCheckout for the same fix on the checkout flow).
-      if (isInstalled) {
-        window.open("/api/billing-portal", "_blank", "noopener,noreferrer");
-      } else {
-        window.location.href = "/api/billing-portal";
-      }
-    } finally {
-      // Navigation is about to replace the page; this only matters if it fails.
-      setIsOpeningBillingPortal(false);
-    }
-  };
+  const handleManageBilling = () => showToast(DEMO_FEATURE_TOAST);
 
   const handleExportData = async () => {
     setIsExporting(true);
@@ -519,7 +503,7 @@ export default function SettingsModal({ isOpen, onClose }) {
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-paper px-5 py-2">
           {/* Account */}
           <div className="py-5 border-t border-line first:border-t-0">
-            <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-3">
+            <p className="tk-text-micro font-semibold text-muted mb-3">
               Account
             </p>
             <div className="flex items-center gap-3">
@@ -562,7 +546,7 @@ export default function SettingsModal({ isOpen, onClose }) {
               <div className="flex items-center gap-2">
                 <Crown size={14} className="text-accent" />
                 <span className="text-xs text-muted">Plan:</span>
-                <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-line text-primary">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-line text-primary">
                   {profile?.hackathonAccess ? "Pro · free for now" : TIER_NAMES[profile?.tier] || "Free"}
                 </span>
               </div>
@@ -614,7 +598,6 @@ export default function SettingsModal({ isOpen, onClose }) {
                 )}
                 <button
                   onClick={handleManageBilling}
-                  disabled={isOpeningBillingPortal}
                   className="flex-1 py-1.5 px-2 rounded border border-line text-muted tk-text-micro font-medium transition-colors hover:border-line disabled:opacity-50"
                 >
                   Manage Billing
@@ -629,7 +612,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             <div className="py-5 border-t border-line first:border-t-0">
               <div className="flex items-center gap-2 mb-3">
                 <MonitorSmartphone size={14} className="text-accent" />
-                <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
+                <p className="tk-text-micro font-semibold text-muted">
                   App
                 </p>
               </div>
@@ -659,7 +642,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           <div className="py-5 border-t border-line first:border-t-0">
             <div className="flex items-center gap-2 mb-3">
               <SlidersHorizontal size={14} className="text-accent" />
-              <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
+              <p className="tk-text-micro font-semibold text-muted">
                 Skin Profile
               </p>
             </div>
@@ -675,7 +658,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                       key={type}
                       type="button"
                       onClick={() => handleSkinTypeChange(type)}
-                      className={`px-2.5 py-1 rounded-full text-xs capitalize transition-all border ${
+                      className={`px-2.5 py-1 rounded-full text-xs capitalize transition-colors border ${
                         isSelected
                           ? "bg-accent text-white border-accent font-medium shadow-sm"
                           : "bg-paper text-muted border-line hover:border-accent/40"
@@ -746,7 +729,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             <div className="py-5 border-t border-line first:border-t-0">
               <div className="flex items-center gap-2 mb-3">
                 <Bell size={14} className="text-accent" />
-                <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
+                <p className="tk-text-micro font-semibold text-muted">
                   Notifications
                 </p>
               </div>
@@ -800,7 +783,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <MapPin size={14} className="text-accent" />
-                <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted">
+                <p className="tk-text-micro font-semibold text-muted">
                   Location
                 </p>
               </div>
@@ -880,7 +863,7 @@ export default function SettingsModal({ isOpen, onClose }) {
 
           {/* Privacy & Photo Retention */}
           <div className="py-5 border-t border-line first:border-t-0">
-            <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-3">
+            <p className="tk-text-micro font-semibold text-muted mb-3">
               Photo Privacy
             </p>
             <div className="space-y-4">
@@ -924,7 +907,7 @@ export default function SettingsModal({ isOpen, onClose }) {
 
           {/* Quick Links */}
           <div className="py-5 border-t border-line first:border-t-0">
-            <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-3">
+            <p className="tk-text-micro font-semibold text-muted mb-3">
               Quick Access
             </p>
             <div className="space-y-1">
@@ -1032,7 +1015,7 @@ export default function SettingsModal({ isOpen, onClose }) {
 
           {/* Danger Zone */}
           <div className="py-5 border-t border-line first:border-t-0">
-            <p className="tk-text-micro font-semibold tracking-widest uppercase text-danger mb-1.5">
+            <p className="tk-text-micro font-semibold text-danger mb-1.5">
               Danger Zone
             </p>
             <p className="text-xs text-muted mb-3">
@@ -1044,7 +1027,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                 setDeleteConfirmText("");
                 setShowDeleteConfirm(true);
               }}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-danger bg-danger-soft hover:opacity-90 transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-danger bg-danger-soft hover:opacity-90 transition-colors flex items-center gap-1.5"
             >
               <Trash2 size={13} />
               Delete Account
@@ -1101,7 +1084,7 @@ export default function SettingsModal({ isOpen, onClose }) {
 
             <div className="mb-4">
               <label className="block text-xs font-medium text-primary mb-1.5">
-                Type <span className="font-bold text-danger">DELETE</span> to confirm:
+                Type <span className="font-semibold text-danger">DELETE</span> to confirm:
               </label>
               <input
                 type="text"
@@ -1129,7 +1112,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                 type="button"
                 onClick={handleDeleteAccount}
                 disabled={deleteConfirmText.trim() !== "DELETE" || isDeleting}
-                className="w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-semibold text-white bg-danger hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                className="w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-semibold text-white bg-danger hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 shadow-xs"
               >
                 {isDeleting && <Loader2 size={13} className="animate-spin" />}
                 {isDeleting ? "Erasing Data..." : "Permanently Delete"}
@@ -1176,7 +1159,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                 type="button"
                 onClick={handleConfirmDeleteEverytime}
                 disabled={isSavingPrivacy}
-                className="w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-semibold text-white bg-danger hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                className="w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-semibold text-white bg-danger hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 shadow-xs"
               >
                 {isSavingPrivacy && <Loader2 size={13} className="animate-spin" />}
                 {isSavingPrivacy ? "Deleting…" : "Delete Stored Photo & Confirm"}

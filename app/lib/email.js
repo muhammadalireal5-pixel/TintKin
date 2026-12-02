@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { getBaseUrl } from "./url";
 
 let resendClient = null;
-function getResendClient() {
+export function getResendClient() {
   if (!resendClient && process.env.RESEND_API_KEY) {
     resendClient = new Resend(process.env.RESEND_API_KEY);
   }

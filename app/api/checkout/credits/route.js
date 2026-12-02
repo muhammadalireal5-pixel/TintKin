@@ -1,3 +1,4 @@
+import { PAYMENTS_ENABLED } from "@/lib/constants/payments";
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { createCheckouts } from "@polar-sh/sdk/2026-10/services/checkouts";
@@ -10,6 +11,10 @@ import { getPolarClient } from "@/lib/utils/polar";
 // enough (no tier, no recurring semantics) to not share a query-param-driven
 // branch. See ./custom/route.js for the "buy a custom amount" counterpart.
 export async function GET(request) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: "Demo feature: payments are turned off." }, { status: 403 });
+  }
+
   const productId = request.nextUrl.searchParams.get("productId");
 
   if (!productId || !process.env.POLAR_ACCESS_TOKEN) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import { useState, useSyncExternalStore } from "react";
 import { Check, Sun, Moon, ChevronDown, Play, MoonStar } from "lucide-react";
 import { saveRoutineCompletion, saveWorkoutCompletion } from "@/app/lib/actions";
@@ -122,7 +123,6 @@ function StepRow({ item, checked, isNew, onToggle, chip = null, children = null 
   );
 }
 
-const noopSubscribe = () => () => {};
 const autoTabNow = () => (new Date().getHours() < 16 ? "am" : "pm");
 
 /**
@@ -232,7 +232,7 @@ export default function RoutineToday({
       {total > 0 ? (
         <section className="tk-hero p-5 sm:p-6" aria-label={`${label} session`}>
           <div className="relative z-10">
-            <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wider text-white/80">
+            <div className="flex items-center justify-between gap-3 text-xs font-semibold text-white/80">
               <span className="inline-flex items-center gap-1.5"><SideIcon size={14} aria-hidden="true" /> {label} · {done} of {total}</span>
               {planDay > 0 && <span className="tabular-nums">Day {planDay}{planLength ? ` of ${planLength}` : ""}</span>}
             </div>

@@ -40,12 +40,12 @@ export default function StreakShare({ streak, className = "" }) {
         >
           <span style={{ fontFamily: "var(--font-wordmark)", fontWeight: 600, fontSize: 32, color: "#6B3342" }}>tintkin</span>
           <div style={{ background: "#fff", border: "1px solid #EFDCDC", borderRadius: 24, padding: "32px 16px", margin: "22px 0" }}>
-            <p style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8a6a72", fontWeight: 600 }}>Day</p>
+            <p style={{ fontSize: 11, letterSpacing: 0, textTransform: "", color: "#8a6a72", fontWeight: 600 }}>Day</p>
             <p style={{ fontSize: 84, lineHeight: 1, fontWeight: 600, color: "#B5546A", margin: "6px 0" }}>{streak}</p>
             <p style={{ fontSize: 18, fontWeight: 600, color: "#6B3342" }}>of care</p>
             <p style={{ fontSize: 12, color: "#8a6a72", marginTop: 10 }}>Showing up for my skin, one step at a time.</p>
           </div>
-          <p style={{ fontSize: 12, fontWeight: 700, color: "#6B3342", letterSpacing: "0.05em" }}>tintkin.com</p>
+          <p style={{ fontSize: 12, fontWeight: 700, color: "#6B3342", letterSpacing: 0 }}>tintkin.com</p>
         </div>
       </div>
     </>

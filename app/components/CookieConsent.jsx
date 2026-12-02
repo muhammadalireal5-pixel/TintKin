@@ -1,5 +1,6 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Cookie } from "lucide-react";
@@ -11,7 +12,6 @@ import { getStoredConsent, saveConsent } from "@/lib/consent-client";
  * "Reject" are equally prominent, and the choice can be changed later from any
  * "Cookie settings" link.
  */
-const noopSubscribe = () => () => {};
 
 export default function CookieConsent() {
   // False on the server and during hydration, so the first render matches; the

@@ -103,7 +103,7 @@ export default function ProductScanModal({
 
           <div className="relative flex py-1 items-center">
             <div className="flex-grow border-t border-line" />
-            <span className="flex-shrink-0 mx-4 text-muted text-xs uppercase tracking-widest font-semibold">
+            <span className="flex-shrink-0 mx-4 text-muted text-xs font-semibold">
               or
             </span>
             <div className="flex-grow border-t border-line" />

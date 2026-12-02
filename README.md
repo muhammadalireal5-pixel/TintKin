@@ -8,30 +8,23 @@
 
 <br />
 
-> **Submission for the YouCam API Skin AI & Apparel VTO Hackathon**
+> **Submission for Pak Pixels 2026** (theme: *Re-Imagine the everyday*)
+
+Everyone has a skincare routine, and almost nobody has one that fits their skin. TintKin re-imagines the daily routine as a coach that builds a plan for you, walks you through it each morning and evening, and adapts when your skin reacts.
 
 ---
 
-## 🔑 For the YouCam judges
+## Try it
 
-**Try the app:** sign up at [tint-kin.vercel.app](https://tint-kin.vercel.app/). During the hackathon **every account gets Pro for free**: 12 scans, unlimited product checks, 4 simulations, custom-product simulations. No card needed.
-
-**Admin portal (read-only):** [tint-kin.vercel.app/admin](https://tint-kin.vercel.app/admin)
-
-| | |
-|---|---|
-| Email | `youcam@tintkin.demo` |
-| Password | `YouCam-Judge-68otUeTl` |
-
-This login is a separate **read-only viewer**. It shows aggregate metrics and a user list, but on the server:
-- emails are masked (`a•••@g•••.com`)
-- names are cut to an initial
-- scores, skin age, birth dates, goals, health answers and photos are never sent
-- refunds, tier changes, shop edits and feedback triage are blocked
-
-The owner's admin login is separate and is not in this repo.
+Sign up at [tint-kin.vercel.app](https://tint-kin.vercel.app/). No card needed.
 
 **Demo video:** _add the YouTube/Vimeo link here before submitting_
+
+## AI use disclosure
+
+* **Code:** AI coding tools (Claude Code) helped write and refactor parts of the source. The team reviewed and tested the result.
+* **Assets:** artwork, graphics and other creative material are not AI-generated. _Confirm this for every file in `public/` before submitting._
+* **Product features:** the app calls the YouCam Skin AI API for skin measurements and the Qwen API for written advice. These are runtime features, not creative assets.
 
 ## 💰 Business model
 Subscription only. TintKin does not sell products, so its advice stays independent.
@@ -42,7 +35,7 @@ Subscription only. TintKin does not sell products, so its advice stays independe
 | Standard | $8/mo | 6 scans, unlimited product checks, 3 simulations |
 | Pro | $15/mo | 12 scans, unlimited product checks, 4 simulations, custom-product simulations |
 
-Worst-case YouCam cost is about $3.15 a month for Standard and $5.92 for Pro, which leaves roughly 61% margin before fees. Daily coaching runs on our own engine and costs nothing per use. The full case is in [`docs/hackathon-pitch.md`](docs/hackathon-pitch.md).
+Worst-case YouCam cost is about $3.15 a month for Standard and $5.92 for Pro, which leaves roughly 61% margin before fees. Daily coaching runs on our own engine and costs nothing per use.
 
 ## 💡 Inspiration
 Skin apps give you a score, and then nothing happens. Testers kept asking "what am I getting from just my face result?" Routines found online ignore your skin, your safety (pregnancy, sensitivity), and how your skin reacts in the first weeks. That is exactly when most people quit or irritate their skin.
@@ -125,10 +118,9 @@ bun run dev                  # http://localhost:3000
 
 Tests live in `tests/`. `tests/setup/register.mjs` maps the `@/` import alias so tests load the real source files; external services (YouCam, Cloudinary) are mocked with a stubbed `fetch`.
 
-**Deployment (Vercel):** set every variable from `.env.example` in the project settings. `NEXTAUTH_URL` must be the public URL (it builds password-reset links), and Google OAuth needs `<url>/api/auth/callback/google` as an authorized redirect URI. See `AUDIT.md` for open production risks and required manual actions.
+**Deployment (Vercel):** set every variable from `.env.example` in the project settings. `NEXTAUTH_URL` must be the public URL (it builds password-reset links), and Google OAuth needs `<url>/api/auth/callback/google` as an authorized redirect URI.
 
 ## 🔮 What's next for TintKin
-The full design is in `docs/skin-coach-design.md`.
 * Queued scans with a shared YouCam request budget and "you're number 4" progress.
 * A face workout library, plus water and sleep modules.
 * Programmes in 2-week blocks, from 2 to 24 weeks.
@@ -137,8 +129,6 @@ The full design is in `docs/skin-coach-design.md`.
 
 ---
 
-## Submission checks
+## Browser checks
 
-See [the submission checklist](docs/submission-checklist.md) for the remaining release checks and demo recording outline. A public 1-3 minute demo video still needs to be recorded and linked in the Devpost submission.
-
-Browser checks: `bun run test:e2e` (install Chromium once with `bunx playwright install chromium`). To test an already-running server, set `E2E_BASE_URL`; otherwise the suite starts a local production server and requires `bun run build` first.
+`bun run test:e2e` (install Chromium once with `bunx playwright install chromium`). To test an already-running server, set `E2E_BASE_URL`; otherwise the suite starts a local production server and requires `bun run build` first.

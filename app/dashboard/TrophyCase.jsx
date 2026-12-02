@@ -1,5 +1,6 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import React, { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -44,10 +45,9 @@ const ICON_MAP = {
   ClipboardCheck,
 };
 
-const emptySubscribe = () => () => {};
 function useMounted() {
   return useSyncExternalStore(
-    emptySubscribe,
+    noopSubscribe,
     () => true,
     () => false
   );
@@ -136,7 +136,7 @@ export default function TrophyCase({
         </div>
         <div className="h-1.5 bg-line rounded-full overflow-hidden" role="progressbar" aria-label="Milestones reached" aria-valuemin={0} aria-valuemax={totalCount} aria-valuenow={unlockedCount}>
           <div
-            className="h-full bg-accent rounded-full transition-all duration-700 ease-out"
+            className="h-full bg-accent rounded-full transition-colors duration-700 ease-out"
             style={{ width: `${completionPercent}%` }}
           />
         </div>
@@ -152,7 +152,7 @@ export default function TrophyCase({
             <button
               key={badge.id}
               onClick={() => setSelectedBadge(badge)}
-              className={`group p-4 rounded-[1.25rem] text-left flex flex-col justify-between transition-all duration-300 relative overflow-hidden border shrink-0 w-[145px] sm:w-auto snap-start ${
+              className={`group p-4 rounded-[1.25rem] text-left flex flex-col justify-between transition-colors duration-300 relative overflow-hidden border shrink-0 w-[145px] sm:w-auto snap-start ${
                 isUnlocked
                   ? "bg-surface shadow-sm hover:shadow-md border-line hover:border-accent/40 hover:-translate-y-1 cursor-pointer"
                   : "bg-blush/60 border-line opacity-70 hover:opacity-90 hover:-translate-y-0.5 cursor-pointer"
@@ -161,7 +161,7 @@ export default function TrophyCase({
             >
               <div className="flex items-start justify-between mb-3 relative z-10">
                 <div
-                  className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform duration-300 ${
                     isUnlocked ? "bg-accent-soft text-accent" : "bg-line text-muted"
                   }`}
                 >
@@ -180,7 +180,7 @@ export default function TrophyCase({
 
               <div className="relative z-10 mt-auto">
                 <span
-                  className={`inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1.5 ${
+                  className={`inline-block text-[9px] font-semibold px-2 py-0.5 rounded-full mb-1.5 ${
                     isUnlocked ? "bg-accent-soft text-accent-deep" : "bg-line text-muted"
                   }`}
                 >
@@ -240,7 +240,7 @@ export default function TrophyCase({
                     crossOrigin="anonymous"
                     className="h-8 sm:h-9 w-auto object-contain mx-auto drop-shadow-xs"
                   />
-                  <p className="tk-text-micro font-bold tracking-[0.24em] uppercase text-muted/80 mt-1">
+                  <p className="tk-text-micro font-semibold text-muted/80 mt-1">
                     TintKin • Milestone
                   </p>
                 </div>
@@ -268,7 +268,7 @@ export default function TrophyCase({
                   </div>
 
                   <span
-                    className={`mt-3.5 px-3 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-widest ${
+                    className={`mt-3.5 px-3 py-0.5 rounded-full text-[9.5px] font-semibold ${
                       selectedBadge.isUnlocked ? "bg-accent-soft text-accent-deep" : "bg-line text-muted"
                     }`}
                   >
@@ -291,16 +291,16 @@ export default function TrophyCase({
 
                 <div className="relative z-10 w-full pt-3.5 mt-4 border-t border-line flex items-center justify-between tk-text-micro text-muted">
                   <div className="text-left">
-                    <span className="block font-semibold uppercase tracking-wider text-[9px] text-primary/60">
+                    <span className="block font-semibold text-[9px] text-primary/60">
                       For
                     </span>
                     <span className="font-medium text-primary tk-text-micro capitalize">{userName}</span>
                   </div>
                   <div className="text-right">
-                    <span className="block font-semibold uppercase tracking-wider text-[9px] text-primary/60">
+                    <span className="block font-semibold text-[9px] text-primary/60">
                       Status
                     </span>
-                    <span className={`font-bold tk-text-micro ${selectedBadge.isUnlocked ? "text-accent" : "text-muted"}`}>
+                    <span className={`font-semibold tk-text-micro ${selectedBadge.isUnlocked ? "text-accent" : "text-muted"}`}>
                       {selectedBadge.isUnlocked ? "Reached" : selectedBadge.progress || "In progress"}
                     </span>
                   </div>
@@ -310,7 +310,7 @@ export default function TrophyCase({
               <div className="mt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full">
                 <button
                   onClick={() => setSelectedBadge(null)}
-                  className="px-5 py-3 sm:py-2.5 rounded-full text-sm sm:text-xs font-semibold tk-btn-ghost bg-surface shadow-md transition-all active:scale-95 cursor-pointer"
+                  className="px-5 py-3 sm:py-2.5 rounded-full text-sm sm:text-xs font-semibold tk-btn-ghost bg-surface shadow-md transition-colors active:scale-95 cursor-pointer"
                 >
                   Close
                 </button>

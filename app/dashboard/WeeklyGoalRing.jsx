@@ -25,7 +25,7 @@ export default function WeeklyGoalRing({ days = 0, target = 5, size = 52 }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fill)}
-          className={`${done ? "stroke-success" : "stroke-accent"} transition-all duration-700 ease-out`}
+          className={`${done ? "stroke-success" : "stroke-accent"} transition-[stroke-dashoffset,stroke-dasharray] duration-700 ease-out`}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center text-[13px] font-semibold text-primary tabular-nums">

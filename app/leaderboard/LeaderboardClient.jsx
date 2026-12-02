@@ -135,7 +135,7 @@ export default function LeaderboardClient({ initialScope, initialDataPromise }) 
           {myEntry && !loading && !error && (
             <section className="tk-hero p-5 sm:p-6" aria-label="Your month so far">
               <div className="relative z-10">
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Your month so far</p>
+                <p className="text-xs font-semibold text-white/80">Your month so far</p>
                 <p className="mt-2 text-[1.75rem] sm:text-4xl font-semibold leading-tight">
                   #{myEntry.rank} <span className="text-base sm:text-lg font-normal text-white/85">of {data?.userCount} in {data?.activeScopeLabel || activeScope}</span>
                 </p>
@@ -224,7 +224,7 @@ export default function LeaderboardClient({ initialScope, initialDataPromise }) 
                     className={`flex items-center justify-between gap-3 text-sm ${entry.isMe ? "!bg-accent-soft rounded-xl !px-3 font-medium" : ""}`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${entry.rank === 1 ? "bg-accent text-white" : "bg-blush text-muted"}`}>
+                      <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-semibold ${entry.rank === 1 ? "bg-accent text-white" : "bg-blush text-muted"}`}>
                         {entry.rank === 1 ? <Trophy size={14} aria-label="Rank 1" /> : entry.rank <= 3 ? <Medal size={14} aria-label={`Rank ${entry.rank}`} /> : entry.rank}
                       </span>
                       <span className="w-8 h-8 rounded-full bg-blush flex items-center justify-center overflow-hidden shrink-0">

@@ -76,7 +76,7 @@ export default function ResetPasswordFormPage() {
 
   if (success) {
     return (
-      <AuthLayout title="Password Reset Successful!" subtitle="Redirecting you to sign in with your new password...">
+      <AuthLayout title="Password updated" subtitle="Taking you to sign in">
         <div className="flex justify-center">
           <span className="tk-icon-circle w-14 h-14 bg-success-soft text-success"><CheckCircle2 className="w-7 h-7" /></span>
         </div>

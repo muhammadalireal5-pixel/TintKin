@@ -1,7 +1,6 @@
 import os from "os";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
-
 const getDevOrigins = () => {
   const origins = new Set(["localhost", "localhost:3000", "127.0.0.1", "127.0.0.1:3000"]);
   try {
@@ -76,5 +75,4 @@ export default isProd
       hideSourceMaps: true,
     })
   : nextConfig;
-
 

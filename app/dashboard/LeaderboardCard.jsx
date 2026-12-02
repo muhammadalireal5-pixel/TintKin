@@ -178,7 +178,7 @@ export default function LeaderboardCard({ hasCity = true, initialData = null }) 
                   <div className="flex items-center gap-2 min-w-0">
                     {/* Rank Badge */}
                     <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 tk-text-micro font-bold ${
+                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 tk-text-micro font-semibold ${
                         isRank1
                           ? "bg-accent text-white"
                           : isRank2

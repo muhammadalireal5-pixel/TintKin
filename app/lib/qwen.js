@@ -63,9 +63,9 @@ export async function generatePersonalizedAdvice(user, scores, overallScore, ski
     const confidenceNote = lowConfidence ? "Photo quality note: the lighting or sharpness was marginal, so treat these scores as indicative only and do not describe them as a real change in the skin." : "";
     const uvData = uvIndex !== null && !isNaN(uvIndex) ? `Current UV Index: ${Number(uvIndex)}` : 'Current UV Index: Unknown';
 
-    const prompt = `You are a professional dermatologist and skincare expert AI. 
+    const prompt = `You are a professional dermatologist and skincare expert AI.
     Analyze the following user profile, skin analysis scores, and environmental data to generate a personalized skincare critique, AM/PM routine checklist, and a facial workout.
-    
+
     CRITICAL RULE ON TONE: Keep your advice behavioral, not prescriptive. E.g., "wear sunscreen today" or "skip your exfoliant today." NEVER specify SPF numbers or precise product concentrations. Personalize using their detected skin issues (e.g. if firmness is low or skin looks irritated/red, suggest barrier repair and skipping strong actives like retinol).
 
     User Profile:
@@ -88,7 +88,7 @@ export async function generatePersonalizedAdvice(user, scores, overallScore, ski
       "facialWorkout": "A specific, actionable facial exercise or massage routine name and brief instructions (e.g., 'Gua Sha Jawline Sculpting: ...') that directly addresses their lowest score or primary goal.",
       "products": [
         {
-          "type": "Cleanser", 
+          "type": "Cleanser",
           "formula": "e.g., Salicylic Acid or Gentle Oat",
           "description": "Brief explanation of why this helps their specific skin concerns."
         },
@@ -103,7 +103,7 @@ export async function generatePersonalizedAdvice(user, scores, overallScore, ski
     - Include a cleanser appropriate for their skin type (from the user profile).
     - The third product should support barrier repair or provide daily protection (e.g., a moisturizer or sunscreen).
     - Avoid generic, one-size-fits-all products. Each recommendation must be justified by the user's data.`;
-    
+
     const response = await getOpenAIClient().chat.completions.create({
       model: process.env.QWEN_MODEL_NAME || "deepseek-v4-pro-0813",
       // Thinking mode spends ~4k reasoning tokens (~50s) and blows the timeout;
@@ -117,7 +117,7 @@ export async function generatePersonalizedAdvice(user, scores, overallScore, ski
     });
 
     let content = response.choices[0].message.content.trim();
-    
+
     content = content.replace(/^```json/im, "").replace(/^```/im, "").replace(/```$/im, "").trim();
     const result = JSON.parse(content);
     return okResult({
@@ -307,7 +307,7 @@ export async function analyzeProductIngredients(base64Image) {
 
     let content = response.choices[0].message.content.trim();
     content = content.replace(/^```json/im, "").replace(/^```/im, "").replace(/```$/im, "").trim();
-    
+
     const result = JSON.parse(content);
     return result;
   } catch {

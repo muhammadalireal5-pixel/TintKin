@@ -19,7 +19,7 @@ async function start() {
     if (!running) return;
     if (!loaded) {
       Sentry.init({
-        dsn: process.env.NEXT_PUBLIC_SENTRY_DSN || "https://0400200cb40d17518bfdbd81fada7f1d@o4512213565505537.ingest.de.sentry.io/4512213571469392",
+        dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
         // Only send in production or if explicitly configured
         enabled: process.env.NODE_ENV === "production" || Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
         // Errors only. Browser tracing is the largest part of the SDK and

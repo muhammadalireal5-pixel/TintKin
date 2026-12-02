@@ -33,17 +33,17 @@ export default function GlobalError({ error, reset }) {
           <div className="tk-icon-circle w-20 h-20 bg-danger-soft text-danger mb-8 tk-anim-float">
             <AlertOctagon className="w-10 h-10" />
           </div>
-          
+
           <h1 className="text-3xl md:text-4xl font-semibold text-primary mb-4">
             Critical System Error
           </h1>
-          
+
           <p className="text-muted leading-relaxed mb-8">
             The application encountered an unrecoverable error during layout rendering. We apologize for the interruption.
           </p>
-          
-          <button 
-            onClick={() => reset()} 
+
+          <button
+            onClick={() => reset()}
             className="tk-pill-btn tk-btn-primary w-full gap-2"
           >
             <RotateCcw className="w-4 h-4" /> Reload Application

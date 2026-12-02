@@ -217,7 +217,7 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
 
             if (res.success) {
                 // A completed check-in lands on the plan, where the coach reviews it.
-                dispatch({ type: "succeeded", message: res.checkInCompleted ? "Check-in done! Opening your plan…" : "Done! Opening your journal…" });
+                dispatch({ type: "succeeded", message: res.checkInCompleted ? "Check-in done. Opening your plan" : "Done. Opening your journal" });
                 const refreshed = [];
                 if (res.habitsChanged) refreshed.push("habits");
                 if (res.workoutChanged) refreshed.push("facial workout");
@@ -226,7 +226,7 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                 if (refreshed.length > 0) {
                     showToast({
                         type: "success",
-                        title: "Plan Refreshed!",
+                        title: "Plan refreshed",
                         message: `Updated your ${refreshed.join(", ")} based on today's scan.`,
                     });
                 }
@@ -234,7 +234,7 @@ export default function CaptureClient({ precheckPromise, quotasPromise, planSetu
                 if (res.reportJustUnlocked) {
                     showToast({
                         type: "success",
-                        title: "Your weekly report is ready!",
+                        title: "Your weekly report is ready",
                         message: "That's 7 scans. Generate your report from your journal or the Reports tab.",
                     });
                 }

@@ -1,3 +1,4 @@
+import { PAYMENTS_ENABLED } from "@/lib/constants/payments";
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { createCustomerSessions } from "@polar-sh/sdk/2026-10/services/customer_sessions";
@@ -13,6 +14,10 @@ import { getPolarClient } from "@/lib/utils/polar";
 // "page is down" symptom. Same manual-call-and-redirect shape /api/checkout
 // already uses successfully.
 export async function GET(request) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: "Demo feature: payments are turned off." }, { status: 403 });
+  }
+
   await connectDb();
   let user = null;
   try {

@@ -51,11 +51,11 @@ function ReportBell({ ready }) {
     <Link
       href="/reports"
       aria-label={ready ? "Reports — a new report is ready" : "Reports"}
-      className="relative w-10 h-10 rounded-full bg-surface border border-line flex items-center justify-center text-primary hover:bg-accent-soft transition-colors"
+      className="relative w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-primary hover:bg-blush transition-colors"
     >
-      <Bell size={18} />
+      <Bell size={18} strokeWidth={1.5} />
       {ready && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white tk-text-micro font-bold flex items-center justify-center ring-2 ring-base">
+        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white tk-text-micro font-semibold flex items-center justify-center ring-2 ring-base">
           1
         </span>
       )}
@@ -70,10 +70,10 @@ function PublicActions() {
   }
   return (
     <div className="flex gap-2 sm:gap-3 items-center shrink-0">
-      <Link href="/sign-in" className="tk-pill-btn tk-btn-ghost text-sm px-4 sm:px-5 py-2 sm:py-2.5 whitespace-nowrap">
+      <Link href="/sign-in" className="text-sm font-medium text-muted hover:text-primary transition-colors px-3 py-2 whitespace-nowrap">
         Sign in
       </Link>
-      <Link href="/sign-up" className="tk-pill-btn tk-btn-primary text-sm px-4 sm:px-5 py-2 sm:py-2.5 whitespace-nowrap">
+      <Link href="/sign-up" className="tk-pill-btn tk-btn-primary text-sm px-4 sm:px-5 py-2 whitespace-nowrap">
         Get started
       </Link>
     </div>
@@ -96,7 +96,7 @@ function PublicShell({ children }) {
         <div className="max-w-7xl mx-auto px-5 py-8 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Wordmark className="h-8" asLink={false} />
-            <span className="text-sm text-muted">© {new Date().getFullYear()} All rights reserved.</span>
+            <span className="text-sm text-muted">© {new Date().getFullYear()} TintKin</span>
           </div>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="text-sm text-muted hover:text-primary transition-colors">Privacy Policy</Link>
@@ -116,7 +116,7 @@ function Sidebar({ user, reportReady, onOpenSettings }) {
   return (
     <aside
       data-tour="nav"
-      className="tk-sidebar hidden md:flex fixed inset-y-0 left-0 z-40 flex-col bg-surface border-r border-line px-5 pt-7 pb-5 overflow-y-auto"
+      className="tk-sidebar hidden md:flex fixed inset-y-0 left-0 z-40 flex-col bg-surface border-r border-line px-4 pt-6 pb-4 overflow-y-auto"
       style={{ width: "var(--tk-sidebar-w)" }}
       aria-label="Primary"
     >
@@ -124,14 +124,14 @@ function Sidebar({ user, reportReady, onOpenSettings }) {
         <ChromeWordmark ready={ready} href="/dashboard" className="h-12" />
       </div>
 
-      <Link href="/capture" className="tk-pill-btn tk-btn-primary mt-7 w-full py-3.5 text-[15px]">
-        <Camera size={18} /> Progress scan
+      <Link href="/capture" className="tk-pill-btn tk-btn-primary mt-6 w-full h-11 py-0 text-sm">
+        <Camera size={18} strokeWidth={1.5} /> Progress scan
       </Link>
 
-      <nav className="mt-6 flex-1 flex flex-col gap-5">
+      <nav className="mt-8 flex-1 flex flex-col gap-6">
         {SIDEBAR_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="tk-eyebrow px-3 mb-1.5">{group.label}</p>
+            <p className="tk-eyebrow px-3 mb-2">{group.label}</p>
             <ul className="flex flex-col gap-0.5">
               {group.items.map(({ href, label, icon: Icon, badge }) => {
                 const active = isActivePath(pathname, href);
@@ -141,13 +141,13 @@ function Sidebar({ user, reportReady, onOpenSettings }) {
                       href={href}
                       prefetch
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors ${
+                      className={`flex items-center gap-3 h-9 rounded-lg px-3 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-accent-soft text-accent-deep"
-                          : "text-primary/80 hover:bg-blush/70 hover:text-primary"
+                          ? "bg-blush text-primary shadow-[inset_0_0_0_1px_var(--tk-border-solid)]"
+                          : "text-muted hover:bg-blush/60 hover:text-primary"
                       }`}
                     >
-                      <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
+                      <Icon size={18} strokeWidth={1.5} className={active ? "text-accent-deep" : ""} />
                       <span className="flex-1">{label}</span>
                       {badge === "report" && reportReady && (
                         <span className="w-2 h-2 rounded-full bg-accent" aria-label="Report ready" />
@@ -164,15 +164,15 @@ function Sidebar({ user, reportReady, onOpenSettings }) {
       <button
         type="button"
         onClick={onOpenSettings}
-        className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-base/60 p-3 text-left hover:bg-blush/60 transition-colors"
+        className="mt-4 flex items-center gap-3 rounded-xl border border-line bg-base/60 p-3 text-left hover:bg-blush/60 transition-colors"
         aria-label="Open settings"
       >
         <Avatar user={user} size="w-10 h-10" loading={!ready} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-primary truncate">{user?.displayName || "Your account"}</span>
+          <span className="block text-sm font-medium text-primary truncate">{user?.displayName || "Your account"}</span>
           <span className="block text-xs text-muted truncate">{user?.email}</span>
         </span>
-        <Settings size={16} className="text-muted shrink-0" />
+        <Settings size={16} strokeWidth={1.5} className="text-muted shrink-0" />
       </button>
       <ThemeToggle variant="compact" className="mt-4 self-center" />
       <div className="mt-3 flex justify-center gap-4 text-xs text-muted">
@@ -194,7 +194,7 @@ function TopBar({ user, reportReady, focus }) {
         <div className={focus ? "" : "md:hidden"}>
           <ChromeWordmark ready={ready} href="/dashboard" className="h-10" />
         </div>
-        {!focus && <div className="hidden md:flex items-center gap-3 text-sm text-muted"><span className="text-accent font-semibold">Your skin journal</span><span aria-hidden="true">/</span><span>{currentPage?.label || "TintKin"}</span></div>}
+        {!focus && <div className="hidden md:flex items-center text-sm font-medium text-muted"><span>{currentPage?.label || "TintKin"}</span></div>}
         {!focus && (
           <div className="flex items-center gap-2.5 ml-auto">
             {ready ? (
@@ -233,9 +233,9 @@ function BottomNav() {
         aria-current={active ? "page" : undefined}
         className="flex flex-col items-center justify-center gap-1 pt-2.5 pb-2 min-w-0"
       >
-        <motion.span whileTap={{ scale: 0.88 }} className={`flex flex-col items-center gap-1 ${active ? "text-accent" : "text-muted"}`}>
-          <Icon size={22} strokeWidth={active ? 2.3 : 1.8} />
-          <span className={`tk-text-micro leading-none ${active ? "font-semibold" : "font-medium"}`}>{label}</span>
+        <motion.span whileTap={{ scale: 0.94 }} className={`flex flex-col items-center gap-1 ${active ? "text-accent-deep" : "text-muted"}`}>
+          <Icon size={22} strokeWidth={1.5} />
+          <span className="tk-text-micro leading-none font-medium">{label}</span>
         </motion.span>
       </Link>
     );
@@ -244,7 +244,7 @@ function BottomNav() {
   return (
     <nav
       data-tour="nav"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface rounded-t-[1.75rem] border-t border-line shadow-[0_-10px_28px_-14px_rgb(var(--tk-ink-rgb)/0.25)] pb-safe"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface rounded-t-2xl border-t border-line pb-safe"
       aria-label="Primary"
     >
       <div className="grid grid-cols-5 items-end px-2">
@@ -257,8 +257,8 @@ function BottomNav() {
             aria-current={scanActive ? "page" : undefined}
             className="-mt-6 mb-1"
           >
-            <motion.span whileTap={{ scale: 0.92 }} className="tk-fab">
-              <Camera size={24} />
+            <motion.span whileTap={{ scale: 0.95 }} className="tk-fab">
+              <Camera size={24} strokeWidth={1.5} />
             </motion.span>
           </Link>
         </div>

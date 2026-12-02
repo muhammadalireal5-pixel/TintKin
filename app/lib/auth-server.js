@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import mongoose from "mongoose";
 import { auth } from "@/auth";
-import { User } from "@/app/lib/mongoose";
+import { redirect } from "next/navigation";
+import { connectDb, User } from "@/app/lib/mongoose";
+import { ONBOARDING_PATH } from "@/lib/journey";
 
 /**
  * Retrieves the current authenticated user session in Server Components and Server Actions.
@@ -51,3 +53,18 @@ export const findSessionUserCached = cache((uid, email, sv) => findSessionUser({
 // Signs out a session that is present but no longer valid. Redirecting
 // straight to /sign-in would loop: proxy.js bounces cookie holders to /dashboard.
 export const SESSION_EXPIRED_PATH = "/api/session/expired";
+
+/**
+ * For server actions: the signed-in user, or a redirect to sign-in (no
+ * session) or to the session-expired route (revoked session). With
+ * `onboarded`, users who have not finished onboarding go there instead.
+ */
+export async function requireSessionUser({ onboarded = false } = {}) {
+  await connectDb();
+  const decoded = await getAuthenticatedUser().catch(() => null);
+  if (!decoded) redirect("/sign-in");
+  const user = await findSessionUser(decoded);
+  if (!user) redirect(SESSION_EXPIRED_PATH);
+  if (onboarded && !user.onboardingComplete) redirect(ONBOARDING_PATH);
+  return user;
+}

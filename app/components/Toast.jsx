@@ -28,8 +28,8 @@ export default function Toast({ id, type = "success", title, message, duration =
   };
 
   return (
-    <div 
-      className={`motion-reduce:!animate-none motion-reduce:transition-none pointer-events-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] bg-surface border border-line shadow-[0_12px_32px_-8px_rgba(74,42,31,0.25)] transition-all duration-300
+    <div
+      className={`motion-reduce:!animate-none motion-reduce:transition-none pointer-events-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] bg-surface border border-line shadow-[0_12px_32px_-8px_rgb(var(--tk-ink-rgb)/0.2)] transition-colors duration-300
       ${isClosing ? 'opacity-0 translate-y-4 scale-95' : 'opacity-100 translate-y-0 scale-100'}`}
       style={{
         animation: !isClosing ? 'slideInUp 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards' : 'none'
@@ -59,8 +59,8 @@ export default function Toast({ id, type = "success", title, message, duration =
         </div>
       </div>
       <div className="h-1 bg-line w-full">
-        <div 
-          className="toast-bar h-full bg-accent/40" 
+        <div
+          className="toast-bar h-full bg-accent/40"
           style={{
             animation: `shrink ${duration}ms linear forwards`
           }}

@@ -43,7 +43,7 @@ function ShelfCard({ shelf, audit, onRemove, onShow, busyId }) {
               <ul className="space-y-1.5">
                 {audit.findings.map((f) => (
                   <li key={f.msg} className={`text-sm leading-snug rounded-xl px-3 py-2 ${f.level === "caution" ? "bg-warn-soft text-warn" : "bg-blush text-muted"}`}>
-                    <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-70">{AUDIT_LABEL[f.kind] ?? "Note"}</span>
+                    <span className="block text-[11px] font-semibold opacity-70">{AUDIT_LABEL[f.kind] ?? "Note"}</span>
                     {f.msg}
                     {f.fix && <span className="block mt-0.5 font-medium">{f.fix}</span>}
                   </li>

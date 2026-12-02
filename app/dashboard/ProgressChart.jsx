@@ -83,20 +83,20 @@ export default function ProgressChart({ allSelfies, hasMore = false }) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--tk-border-solid)" />
-          <XAxis 
-            dataKey="date" 
-            axisLine={false} 
-            tickLine={false} 
-            tick={{ fontSize: 12, fill: 'var(--tk-text-muted)' }} 
+          <XAxis
+            dataKey="date"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 12, fill: 'var(--tk-text-muted)' }}
             dy={10}
           />
-          <YAxis 
-            domain={domain} 
-            axisLine={false} 
-            tickLine={false} 
+          <YAxis
+            domain={domain}
+            axisLine={false}
+            tickLine={false}
             tick={{ fontSize: 12, fill: 'var(--tk-text-muted)' }}
           />
-          <Tooltip 
+          <Tooltip
             contentStyle={{ borderRadius: '12px', border: '1px solid var(--tk-border-solid)', background: 'var(--tk-surface-card)', boxShadow: '0 4px 20px rgba(74,42,31,0.08)' }}
             labelStyle={{ fontWeight: 'bold', color: 'var(--tk-text-primary)', marginBottom: '8px' }}
           />

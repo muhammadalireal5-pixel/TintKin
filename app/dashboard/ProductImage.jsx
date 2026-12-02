@@ -23,7 +23,7 @@ function ProductImageContent({ type, alt, className, ...props }) {
 
   if (!matchedType || hasError) {
     return (
-      <div 
+      <div
         className={`w-full h-full flex flex-col items-center justify-center bg-accent-soft text-accent ${className || ''}`}
         aria-label={alt || type || 'Product placeholder'}
       >

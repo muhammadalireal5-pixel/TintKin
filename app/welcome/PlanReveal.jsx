@@ -45,7 +45,7 @@ function StepList({ title, icon: Icon, steps }) {
             <details className="group">
               <summary className="cursor-pointer list-none text-sm text-primary leading-snug flex items-start justify-between gap-2">
                 <span>{s.text}</span>
-                {s.why && <span className="text-[10px] font-semibold uppercase tracking-wide text-accent shrink-0 mt-0.5 group-open:hidden">why</span>}
+                {s.why && <span className="text-[10px] font-semibold text-accent shrink-0 mt-0.5 group-open:hidden">why</span>}
               </summary>
               {s.why && <p className="text-xs text-muted mt-1.5 leading-relaxed">{s.why}</p>}
             </details>
@@ -99,7 +99,7 @@ export default function PlanReveal({ plan: initialPlan, profile, firstName }) {
   return (
     <div className="tk-stack">
       <header className="tk-hero tk-pop p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/80">Your plan is ready</p>
+        <p className="text-xs font-semibold text-white/80">Your plan is ready</p>
         <h1 className="text-[1.75rem] sm:text-4xl font-semibold tracking-tight leading-tight mt-2">
           {firstName ? `${firstName}, here are your next 30 days` : "Here are your next 30 days"}
         </h1>

@@ -61,7 +61,7 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
       link.download = `tintkin-skin-card-${selectedTheme.id}.png`;
       link.href = dataUrl;
       link.click();
-      showToast({ type: "success", title: "Card Downloaded!", message: "Your skin health card is ready to share." });
+      showToast({ type: "success", title: "Card downloaded", message: "Your skin health card is ready to share." });
     } catch (err) {
       showToast({ type: "error", title: "Download Failed", message: "Could not generate image. Please try again." });
     } finally {
@@ -96,7 +96,7 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
       {/* Top Controls Header */}
       <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
         <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-muted">Share Progress</p>
+          <p className="text-xs font-semibold text-muted">Share progress</p>
           <p className="text-xs text-muted">
             {hasValidScore ? "Pick a background and download your snapshot" : "Complete a skin scan to unlock your share card"}
           </p>
@@ -134,7 +134,7 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
             <button
               key={theme.id}
               onClick={() => setSelectedTheme(theme)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-medium transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-medium transition-colors ${
                 isSelected
                   ? "bg-accent-soft text-accent-deep font-semibold border border-accent/30"
                   : "text-muted hover:text-primary hover:bg-blush"
@@ -178,7 +178,7 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
                 tintkin
               </span>
             </div>
-            <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-[#EFDCDC] shadow-sm tk-text-micro font-bold tracking-widest uppercase text-primary mb-1">
+            <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-[#EFDCDC] shadow-sm tk-text-micro font-semibold text-primary mb-1">
               <Sparkles size={11} className="text-accent" />
               <span>Skin Longevity Journal</span>
             </div>
@@ -189,7 +189,7 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
 
           {/* Core Score Hero Pill */}
           <div className="bg-white p-6 rounded-3xl border border-[#EFDCDC] shadow-lg text-center mx-1">
-            <p className="tk-text-micro font-semibold tracking-widest uppercase text-muted mb-1">Overall Skin Health</p>
+            <p className="tk-text-micro font-semibold text-muted mb-1">Overall skin health</p>
             <div className="flex items-baseline justify-center gap-2">
               <span className="text-6xl sm:text-7xl font-semibold text-primary leading-none tracking-tight">
                 {hasValidScore ? overallScore : "—"}
@@ -201,16 +201,16 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
           {/* Real Age vs Skin Age */}
           <div className="grid grid-cols-2 gap-3 mx-1">
             <div className="bg-white p-4 rounded-2xl border border-[#EFDCDC] shadow-sm">
-              <p className="tk-text-micro uppercase tracking-widest text-muted font-semibold mb-1">Real Age</p>
+              <p className="tk-text-micro text-muted font-semibold mb-1">Real age</p>
               <p className="text-2xl font-semibold text-primary leading-tight">{hasRealAge ? realAge : "—"}</p>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-[#EFDCDC] shadow-sm relative overflow-hidden">
-              <p className="tk-text-micro uppercase tracking-widest text-muted font-semibold mb-1">Skin Age</p>
+              <p className="tk-text-micro text-muted font-semibold mb-1">Skin age</p>
               <div className="flex items-baseline gap-2">
                 <p className="text-2xl font-semibold text-primary leading-tight">{hasSkinAge ? skinAge : "—"}</p>
                 {hasBothAges && ageDelta > 0 && (
                   <span
-                    className={`tk-text-micro px-1.5 py-0.5 rounded-full font-bold ${
+                    className={`tk-text-micro px-1.5 py-0.5 rounded-full font-semibold ${
                       skinYounger ? "bg-success-soft text-success" : "bg-accent-soft text-accent-deep"
                     }`}
                   >
@@ -225,26 +225,26 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
           <div className="bg-white p-3.5 rounded-2xl border border-[#EFDCDC] shadow-sm mx-1">
             <div className="grid grid-cols-4 gap-2 text-center divide-x divide-[#EFDCDC]">
               <div className="px-1">
-                <p className="text-[9px] uppercase tracking-wider text-muted font-semibold">Wrinkles</p>
-                <p className="text-sm font-bold text-primary">
+                <p className="text-[9px] text-muted font-semibold">Wrinkles</p>
+                <p className="text-sm font-semibold text-primary">
                   {typeof safeScores[SKIN_METRICS.WRINKLES] === "number" ? safeScores[SKIN_METRICS.WRINKLES] : "—"}
                 </p>
               </div>
               <div className="px-1">
-                <p className="text-[9px] uppercase tracking-wider text-muted font-semibold">Firmness</p>
-                <p className="text-sm font-bold text-primary">
+                <p className="text-[9px] text-muted font-semibold">Firmness</p>
+                <p className="text-sm font-semibold text-primary">
                   {typeof safeScores[SKIN_METRICS.FIRMNESS] === "number" ? safeScores[SKIN_METRICS.FIRMNESS] : "—"}
                 </p>
               </div>
               <div className="px-1">
-                <p className="text-[9px] uppercase tracking-wider text-muted font-semibold">Spots</p>
-                <p className="text-sm font-bold text-primary">
+                <p className="text-[9px] text-muted font-semibold">Spots</p>
+                <p className="text-sm font-semibold text-primary">
                   {typeof safeScores[SKIN_METRICS.SPOTS] === "number" ? safeScores[SKIN_METRICS.SPOTS] : "—"}
                 </p>
               </div>
               <div className="px-1">
-                <p className="text-[9px] uppercase tracking-wider text-muted font-semibold">Radiance</p>
-                <p className="text-sm font-bold text-primary">
+                <p className="text-[9px] text-muted font-semibold">Radiance</p>
+                <p className="text-sm font-semibold text-primary">
                   {typeof safeScores[SKIN_METRICS.RADIANCE] === "number" ? safeScores[SKIN_METRICS.RADIANCE] : "—"}
                 </p>
               </div>
@@ -254,7 +254,7 @@ export default function ShareCard({ scores, overallScore, skinAge, realAge, user
           {/* Watermark Footer */}
           <div className="pt-2 pb-1 px-2 flex items-center justify-between text-cocoa">
             <span className="tk-text-micro font-medium tracking-wide">Track your skin journey</span>
-            <span className="text-xs font-bold tracking-wider underline decoration-[#B5546A]/40">tintkin.com</span>
+            <span className="text-xs font-semibold tracking-wider underline decoration-[#B5546A]/40">tintkin.com</span>
           </div>
         </div>
       </div>

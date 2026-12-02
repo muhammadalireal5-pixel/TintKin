@@ -73,7 +73,7 @@ function CompactProgress({ progress }) {
                 aria-valuemax={100}
                 aria-valuenow={pct}
               >
-                {pct > 0 && <div className={`h-full rounded-full transition-all duration-500 ${reached ? "bg-success" : "bg-accent"}`} style={{ width: `${Math.max(pct, 4)}%` }} />}
+                {pct > 0 && <div className={`h-full rounded-full transition-[width] duration-500 ${reached ? "bg-success" : "bg-accent"}`} style={{ width: `${Math.max(pct, 4)}%` }} />}
               </div>
               <p className="tk-text-micro text-muted mt-1">
                 {reached
@@ -131,7 +131,7 @@ export default function PlanProgress({ progress, compact = false, dense = false 
                 aria-valuemax={100}
                 aria-valuenow={f.percentToTarget}
               >
-                {f.rated && <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${Math.max(f.percentToTarget, 3)}%` }} />}
+                {f.rated && <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${Math.max(f.percentToTarget, 3)}%` }} />}
               </div>
             )}
 

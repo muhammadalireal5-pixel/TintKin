@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Frown, Meh, Smile, SmilePlus, Laugh } from "lucide-react";
 import { saveMirrorCheck } from "@/app/lib/actions";
 import { kinSay, refreshCompanion } from "@/app/components/companion/store";
 
 const FACES = [
-  { value: 1, emoji: "😣", label: "Rough" },
-  { value: 2, emoji: "😕", label: "Meh" },
-  { value: 3, emoji: "🙂", label: "Okay" },
-  { value: 4, emoji: "😊", label: "Good" },
-  { value: 5, emoji: "🤩", label: "Great" },
+  { value: 1, icon: Frown, label: "Rough" },
+  { value: 2, icon: Meh, label: "Meh" },
+  { value: 3, icon: Smile, label: "Okay" },
+  { value: 4, icon: SmilePlus, label: "Good" },
+  { value: 5, icon: Laugh, label: "Great" },
 ];
 
 const THANKS = {
@@ -43,7 +43,7 @@ export default function MirrorCheck({ initial = null }) {
   return (
     <section aria-label="Mirror check">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-semibold text-primary">How does your skin look today?</p>
+        <p className="text-sm font-medium text-primary">How does your skin look today?</p>
         <p className="text-xs text-muted shrink-0">{value ? "Saved" : "One tap"}</p>
       </div>
       <div className="mt-3 grid grid-cols-5 gap-2" role="radiogroup" aria-label="Rate your skin today">
@@ -57,15 +57,10 @@ export default function MirrorCheck({ initial = null }) {
               aria-checked={on}
               aria-label={f.label}
               onClick={() => pick(f.value)}
-              className={`relative h-16 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition-colors ${on ? "border-accent bg-accent-soft ring-2 ring-accent/40" : "border-line bg-paper hover:bg-blush"}`}
+              className={`relative h-16 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors ${on ? "border-accent bg-accent-soft" : "border-line bg-paper hover:bg-blush"}`}
             >
-              <span className="text-xl leading-none" aria-hidden="true">{f.emoji}</span>
-              <span className={`text-[11px] font-medium ${on ? "text-accent-deep" : "text-muted"}`}>{f.label}</span>
-              {on && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center">
-                  <Check size={11} strokeWidth={3.5} />
-                </span>
-              )}
+              <f.icon size={20} strokeWidth={1.5} className={on ? "text-accent-deep" : "text-muted"} aria-hidden="true" />
+              <span className={`text-xs font-medium ${on ? "text-accent-deep" : "text-muted"}`}>{f.label}</span>
             </button>
           );
         })}

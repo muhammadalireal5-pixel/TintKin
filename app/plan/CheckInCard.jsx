@@ -23,9 +23,9 @@ export default function CheckInCard({ plan }) {
   const rated = plan.progress.focus.some((f) => f.scale === "rating");
   if (next.isDue && rated) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <RatingsForm plan={plan} title={`Day ${next.day} check-in: how is your skin?`} />
-        <Link href="/capture" className="inline-flex items-center justify-center gap-1.5 min-h-11 text-sm font-semibold text-accent-deep hover:text-accent">
+        <Link href="/capture" className="inline-flex items-center justify-center gap-1.5 min-h-10 text-sm font-medium text-accent-deep hover:text-accent">
           <ScanFace size={16} aria-hidden="true" /> Add a progress scan too (optional)
         </Link>
       </div>

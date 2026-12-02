@@ -82,7 +82,7 @@ export default async function ProgressPage() {
             <div className="tk-stack">
                 <section className="tk-hero p-5 sm:p-7" aria-label="Headline">
                     <div className="relative z-10">
-                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/80">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80">
                             <HeadIcon size={14} aria-hidden="true" /> {head.eyebrow}
                         </p>
                         <h2 className="mt-2 text-[1.75rem] sm:text-4xl font-semibold leading-tight">{head.title}</h2>

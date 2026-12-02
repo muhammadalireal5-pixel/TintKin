@@ -4,7 +4,6 @@ import "server-only";
 import crypto from "crypto";
 import { hashPassword } from "@/lib/utils/password";
 import * as Sentry from "@sentry/nextjs";
-import { Resend } from "resend";
 import { connectDb, User } from "./mongoose";
 import { headers } from "next/headers";
 import { checkRateLimit, checkOriginAwareRateLimit, getCompositeKey, RATE_LIMIT_CONFIGS } from "./rate-limit";
@@ -12,14 +11,7 @@ import { getClientIp } from "./request-ip";
 import { getAuthenticatedUser } from "./auth-server";
 import { EMAIL_VERIFICATION_ENABLED } from "./feature-flags";
 import { getBaseUrl } from "./url";
-
-let resendClient = null;
-function getResendClient() {
-  if (!resendClient && process.env.RESEND_API_KEY) {
-    resendClient = new Resend(process.env.RESEND_API_KEY);
-  }
-  return resendClient;
-}
+import { getResendClient } from "./email";
 
 /**
  * Registers a new user with email, password, and name.
@@ -80,17 +72,17 @@ export async function registerUser({ email, password, name } = {}) {
     const sha1 = crypto.createHash("sha1").update(password).digest("hex").toUpperCase();
     const prefix = sha1.slice(0, 5);
     const suffix = sha1.slice(5);
-    const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, { 
+    const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
       signal: AbortSignal.timeout(3000) // 3 second timeout
     });
-    
+
     if (res.ok) {
       const data = await res.text();
       const isBreached = data.split('\n').some(line => line.startsWith(suffix));
       if (isBreached) {
-        return { 
-          success: false, 
-          error: "This password has been exposed in a data breach. Please choose a different password." 
+        return {
+          success: false,
+          error: "This password has been exposed in a data breach. Please choose a different password."
         };
       }
     } else {

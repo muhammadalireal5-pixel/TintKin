@@ -1,9 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
-import { getAuthenticatedUser, findSessionUser, SESSION_EXPIRED_PATH } from "@/app/lib/auth-server";
-import { connectDb, User } from "./mongoose";
+import { requireSessionUser } from "@/app/lib/auth-server";
+import { User } from "./mongoose";
 import { checkRateLimit } from "./rate-limit";
 import { findActivePlan } from "./plan";
 import { generateKinAnswer } from "./qwen";
@@ -13,18 +12,9 @@ import { getPlanDay, isLive } from "@/lib/plan/state";
 import { getTierKinChatLimit } from "@/lib/constants/quotas";
 import { getLocalDayKey, getLocalMonthKey, normalizeTimezone } from "@/lib/utils/date";
 import { sanitizeForPrompt } from "@/lib/utils/sanitize";
-import { ONBOARDING_PATH } from "@/lib/journey";
 import { buildKinSystemPrompt, sanitizeHistory, kinQuotaLeft, clampWords, KIN_MAX_QUESTION, KIN_BADGE } from "@/lib/plan/kin-chat";
 
-async function getUser() {
-  await connectDb();
-  const decoded = await getAuthenticatedUser().catch(() => null);
-  if (!decoded) redirect("/sign-in");
-  const user = await findSessionUser(decoded);
-  if (!user) redirect(SESSION_EXPIRED_PATH);
-  if (!user.onboardingComplete) redirect(ONBOARDING_PATH);
-  return user;
-}
+const getUser = () => requireSessionUser({ onboarded: true });
 
 /** How many Ask Kin messages this person has left this month. */
 export async function getKinUsage() {

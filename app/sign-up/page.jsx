@@ -147,7 +147,7 @@ export default function SignUpPage() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-line" />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
+            <div className="relative flex justify-center text-xs ">
               <span className="bg-surface px-2 text-muted">Or use email</span>
             </div>
           </div>
@@ -158,7 +158,7 @@ export default function SignUpPage() {
                 {error}
               </div>
             )}
-            
+
             <div className="tk-anim-2">
               <label htmlFor="su-name" className="block text-sm font-medium text-primary mb-1">Full name</label>
               <input

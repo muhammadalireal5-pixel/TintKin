@@ -64,15 +64,16 @@
   --tk-surface-card: #FFF6F2;
   --tk-border-solid: #EFDCDC;
   --tk-border-glass: #EFDCDC;
-  --tk-shadow-card: 0 1px 2px rgb(var(--tk-ink-rgb) / 0.04), 0 10px 28px -14px rgb(var(--tk-ink-rgb) / 0.18);
-  --tk-shadow-pop: 0 12px 30px -10px rgb(var(--tk-accent-rgb) / 0.55);
+  --tk-shadow-card: 0 1px 2px rgb(var(--tk-ink-rgb) / 0.05);
+  --tk-shadow-pop: 0 8px 24px -12px rgb(var(--tk-ink-rgb) / 0.28);
+  --tk-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tk-glow-card: var(--tk-shadow-card);
   --tk-glow-focus: 0 0 0 4px rgb(var(--tk-accent-rgb) / 0.18);
 
   /* soft page wash: peach at the top fading to cream, like the reference */
-  --tk-page-bg: linear-gradient(180deg, #F9E6E6 0%, #FCF4F2 320px, #FCF4F2 100%);
-  --tk-gradient-mesh: var(--tk-page-bg);
-  --tk-gradient-pastel: linear-gradient(135deg, #F8DCE1 0%, #F6E2E2 100%);
+  --tk-page-bg: none;
+  --tk-gradient-mesh: none;
+  --tk-gradient-pastel: #F8DCE1;
 
   --tk-accent-rgb: 181 84 106;
   --tk-ink-rgb: 74 37 48;
@@ -132,7 +133,6 @@ html[data-theme="sage"] {
   --tk-soft-hover: #D9DFC0;
   --tk-cocoa-deep: #1F2D3B;
   --tk-scroll: #D5D8C6;
-  --tk-page-bg: linear-gradient(180deg, #F1F1E2 0%, #FDFBF7 320px, #FDFBF7 100%);
 }
 
 /* ── Alternate theme: terracotta (warm brown) ─────────────────────────────
@@ -178,29 +178,16 @@ html[data-theme="terracotta"] {
   --tk-soft-hover: #F4D2C3;
   --tk-cocoa-deep: #5A2F22;
   --tk-scroll: #E9D2C6;
-  --tk-page-bg: linear-gradient(180deg, #FBE9DF 0%, #FBF3EE 320px, #FBF3EE 100%);
 }
 
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-@keyframes meshShift {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes orbFloat {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33%       { transform: translate(30px, -40px) scale(1.05); }
-  66%       { transform: translate(-20px, 20px) scale(0.97); }
 }
 
 @keyframes tooltipFade {
@@ -211,15 +198,12 @@ html[data-theme="terracotta"] {
 }
 
 @keyframes flameIgnite {
-  0% { transform: scale(0.5) translateY(10px) rotate(-10deg); opacity: 0; }
-  40% { transform: scale(1.2) translateY(-2px) rotate(10deg); opacity: 1; }
-  60% { transform: scale(0.9) translateY(1px) rotate(-5deg); }
-  80% { transform: scale(1.1) translateY(0) rotate(3deg); }
-  100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+  from { transform: translateY(6px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
 }
 
 .tk-anim-flame {
-  animation: flameIgnite 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+  animation: flameIgnite 0.8s var(--tk-ease) 0.2s both;
   transform-origin: bottom center;
 }
 
@@ -260,7 +244,7 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
@@ -317,19 +301,19 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--tk-surface-card);
     border: 1px solid var(--tk-border-solid);
     box-shadow: var(--tk-shadow-card);
-    border-radius: 1.25rem;
+    border-radius: 1rem;
   }
   .tk-card-flat {
     background: var(--tk-surface-card);
     border: 1px solid var(--tk-border-solid);
-    border-radius: 1.25rem;
+    border-radius: 1rem;
   }
   /* small rounded tile (Today's Plan, metric cells) */
   .tk-tile {
     background: var(--tk-surface-card);
     border: 1px solid var(--tk-border-solid);
-    border-radius: 1rem;
-    box-shadow: 0 1px 2px rgb(var(--tk-ink-rgb) / 0.03);
+    border-radius: 0.75rem;
+    box-shadow: none;
   }
   /* round tinted icon holder */
   .tk-icon-circle {
@@ -337,16 +321,16 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border-radius: 9999px;
+    border-radius: 0.625rem;
     background: var(--tk-accent-soft);
     color: var(--tk-accent);
   }
   .tk-eyebrow {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--tk-accent-deep);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--tk-text-muted);
   }
   /* Type scale for small text. Use these instead of text-[10px] / text-[11px].
      caption: helper text, timestamps, chip labels (12px)
@@ -355,11 +339,6 @@ h1, h2, h3, h4, h5, h6 {
   .tk-text-micro { font-size: 0.75rem; line-height: 1rem; }
   /* Radius scale: inputs/chips rounded-lg, tiles rounded-xl, cards rounded-2xl,
      modals/sheets rounded-3xl, buttons rounded-full. */
-  .tk-section-title {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    color: var(--tk-text-primary);
-  }
 }
 
 /* ── Buttons ───────────────────────────────────────────────────────────── */
@@ -368,10 +347,10 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 0.75rem;
   padding: 0.75rem 1.5rem;
-  font-weight: 600;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  font-weight: 500;
+  transition: transform 0.15s var(--tk-ease), background-color 0.15s var(--tk-ease), border-color 0.15s var(--tk-ease), opacity 0.15s var(--tk-ease);
   font-family: var(--font-body);
 }
 
@@ -381,13 +360,10 @@ h1, h2, h3, h4, h5, h6 {
   color: #FFFFFF;
   border: none;
   cursor: pointer;
-  box-shadow: 0 8px 20px -8px rgb(var(--tk-accent-rgb) / 0.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
-.tk-btn-primary:hover {
-  background-color: var(--tk-accent-deep);
-  transform: translateY(-1px);
-}
-.tk-btn-primary:active { transform: translateY(0) scale(0.98); }
+.tk-btn-primary:hover { background-color: var(--tk-accent-deep); }
+.tk-btn-primary:active { transform: scale(0.98); }
 .tk-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
 /* Cocoa fill — secondary strong action / active segment. */
@@ -397,7 +373,7 @@ h1, h2, h3, h4, h5, h6 {
   border: none;
   cursor: pointer;
 }
-.tk-btn-dark:hover { background-color: var(--tk-cocoa-deep); transform: translateY(-1px); }
+.tk-btn-dark:hover { background-color: var(--tk-cocoa-deep); }
 
 /* Soft tinted fill — tertiary action. */
 .tk-btn-soft {
@@ -414,6 +390,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--tk-text-primary);
   cursor: pointer;
 }
+.tk-btn-ghost:active { transform: scale(0.98); }
 .tk-btn-ghost:hover {
   background: rgb(var(--tk-accent-rgb) / 0.06);
 }
@@ -423,10 +400,10 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   background: var(--color-paper);
   border: 1px solid var(--tk-border-strong);
-  border-radius: 0.875rem;
-  padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
   color: var(--tk-text-primary);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s var(--tk-ease), box-shadow 0.15s var(--tk-ease);
 }
 .tk-input::placeholder { color: var(--tk-text-faint); }
 .tk-input:focus {
@@ -442,32 +419,32 @@ h1, h2, h3, h4, h5, h6 {
   grid-auto-columns: 1fr;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: 9999px;
-  background: var(--color-paper);
+  border-radius: 0.75rem;
+  background: var(--tk-blush);
   border: 1px solid var(--tk-border-solid);
-  box-shadow: 0 1px 2px rgb(var(--tk-ink-rgb) / 0.04);
 }
 .tk-segmented-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 2.5rem;
+  min-height: 2.25rem;
   padding: 0 1rem;
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   border: none;
   background: transparent;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--tk-text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--tk-text-muted);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.15s var(--tk-ease), color 0.15s var(--tk-ease);
 }
 .tk-segmented-item[aria-selected="true"],
 .tk-segmented-item[aria-pressed="true"],
 .tk-segmented-item.is-active {
-  background: var(--tk-cocoa);
-  color: #FFFFFF;
+  background: var(--color-paper);
+  color: var(--tk-text-primary);
+  box-shadow: 0 1px 2px rgb(var(--tk-ink-rgb) / 0.08), inset 0 0 0 1px var(--tk-border-solid);
 }
 
 /* ── Chips / pills ─────────────────────────────────────────────────────── */
@@ -475,10 +452,10 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 9999px;
-  padding: 0.15rem 0.6rem;
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.5rem;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   background: var(--tk-accent-soft);
   color: var(--tk-accent-deep);
 }
@@ -488,36 +465,32 @@ h1, h2, h3, h4, h5, h6 {
 /* ── Brand wordmark ("tintkin" set in Playfair, like the reference logo) ── */
 .tk-wordmark {
   font-family: var(--font-wordmark);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
   color: var(--tk-cocoa);
 }
 
-.tk-anim-1 { animation: fadeInUp 0.6s ease both; }
-.tk-anim-2 { animation: fadeInUp 0.6s 0.1s ease both; }
-.tk-anim-3 { animation: fadeInUp 0.6s 0.2s ease both; }
-.tk-anim-4 { animation: fadeInUp 0.6s 0.3s ease both; }
-.tk-anim-5 { animation: fadeInUp 0.6s 0.4s ease both; }
-.tk-anim-6 { animation: fadeInUp 0.6s 0.5s ease both; }
+.tk-anim-1 { animation: fadeInUp 0.4s var(--tk-ease) both; }
+.tk-anim-2 { animation: fadeInUp 0.4s var(--tk-ease) 0.1s both; }
+.tk-anim-3 { animation: fadeInUp 0.4s var(--tk-ease) 0.2s both; }
+.tk-anim-4 { animation: fadeInUp 0.4s var(--tk-ease) 0.3s both; }
+.tk-anim-5 { animation: fadeInUp 0.4s var(--tk-ease) 0.4s both; }
+.tk-anim-6 { animation: fadeInUp 0.4s var(--tk-ease) 0.5s both; }
 
 /* Plan reveal: cards pop in one after another, then float gently. */
 @keyframes tkPop {
-  from { opacity: 0; transform: translateY(18px) scale(0.94); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes tkFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-5px); }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes tkBlink { 50% { opacity: 0; } }
 @keyframes tkFlash {
   0%   { box-shadow: 0 0 0 0 rgb(var(--tk-accent-rgb) / 0.45); }
   100% { box-shadow: 0 0 0 14px rgb(var(--tk-accent-rgb) / 0); }
 }
-.tk-pop { animation: tkPop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; animation-delay: var(--d, 0s); }
-.tk-float { animation: tkPop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both, tkFloat 5s ease-in-out infinite; animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.6s); }
-.tk-flash { animation: tkFlash 0.9s ease-out 1; }
+.tk-pop { animation: tkPop 0.4s var(--tk-ease) both; animation-delay: var(--d, 0s); }
+.tk-float { animation: tkPop 0.4s var(--tk-ease) both; animation-delay: var(--d, 0s); }
+.tk-flash { animation: tkFlash 0.9s var(--tk-ease) 1; }
 .tk-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: tkBlink 1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .tk-pop, .tk-float, .tk-flash, .tk-caret { animation: none; }
@@ -569,79 +542,23 @@ h1, h2, h3, h4, h5, h6 {
   .tk-draw { animation: none; stroke-dashoffset: 0; }
 }
 
-/* Brand loader (app/components/BrandLoader.jsx) */
-.tk-loader {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center;
-}
-.tk-loader-halo {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: radial-gradient(circle, var(--tk-accent-soft) 0%, var(--tk-blush) 55%, transparent 72%);
-  filter: blur(6px);
-  animation: tkLoaderBreathe 2.4s ease-in-out infinite;
-}
-.tk-loader-core {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  color: #FFFFFF;
-  background: var(--tk-accent);
-  box-shadow: var(--tk-shadow-pop);
-  animation: tkLoaderPulse 2.4s ease-in-out infinite;
-}
-.tk-loader-orbit {
-  position: absolute;
-  inset: 4px;
-  border-radius: 9999px;
-  border: 1px dashed rgb(var(--tk-accent-rgb) / 0.3);
-  animation: tkLoaderSpin 2.8s linear infinite;
-}
+/* Brand loader (app/components/BrandLoader.jsx): the routine-step dots, lighting in turn. */
+.tk-loader { display: flex; align-items: center; gap: 0.5rem; }
 .tk-loader-dot {
-  position: absolute;
-  top: -4px;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 9999px;
   background: var(--tk-accent);
-  box-shadow: 0 0 10px rgb(var(--tk-accent-rgb) / 0.5);
+  opacity: 0.2;
+  animation: tkLoaderStep 1.2s var(--tk-ease) infinite;
+  animation-delay: calc(var(--i, 0) * 0.15s);
 }
-.tk-loader-dot--sm {
-  top: auto;
-  bottom: -2.5px;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  opacity: 0.6;
-}
-.tk-loader-text {
-  animation: tkLoaderText 2.4s ease-in-out infinite;
-}
-@keyframes tkLoaderSpin { to { transform: rotate(360deg); } }
-@keyframes tkLoaderBreathe {
-  0%, 100% { transform: scale(0.85); opacity: 0.7; }
-  50%      { transform: scale(1.15); opacity: 1; }
-}
-@keyframes tkLoaderPulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.06); }
-}
-@keyframes tkLoaderText {
-  0%, 100% { opacity: 0.55; }
-  50%      { opacity: 1; }
+@keyframes tkLoaderStep {
+  0%, 60%, 100% { opacity: 0.2; }
+  25% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tk-loader-halo, .tk-loader-core, .tk-loader-orbit, .tk-loader-text { animation: none; }
+  .tk-loader-dot { animation: none; opacity: 0.6; }
 }
 
 .tk-tooltip-anim {
@@ -666,11 +583,11 @@ h1, h2, h3, h4, h5, h6 {
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 9999px;
+  border-radius: 1.125rem;
   background: var(--tk-accent);
   color: #FFFFFF;
   border: 4px solid var(--tk-bg);
-  box-shadow: var(--tk-shadow-pop);
+  box-shadow: var(--tk-shadow-pop), inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
 /* Companion tour spotlight: the element Kin is currently talking about. */
@@ -678,14 +595,6 @@ h1, h2, h3, h4, h5, h6 {
   outline: 3px solid var(--tk-accent);
   outline-offset: 4px;
   border-radius: 1rem;
-  animation: tkTourPulse 1.4s ease-in-out infinite;
-}
-@keyframes tkTourPulse {
-  0%, 100% { outline-color: var(--tk-accent); }
-  50% { outline-color: rgb(var(--tk-accent-rgb) / 0.35); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-tour-active="true"] { animation: none; }
 }
 
 /* Desktop workspace: consistent gutters and restrained reading widths. */
@@ -716,33 +625,27 @@ h1, h2, h3, h4, h5, h6 {
 .tk-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 1.75rem;
+  border-radius: 1.25rem;
   color: #fff;
-  background: linear-gradient(135deg, var(--tk-accent) 0%, var(--tk-accent-deep) 100%);
-  box-shadow: var(--tk-shadow-pop);
-}
-.tk-hero::after {
-  content: "";
-  position: absolute;
-  inset: auto -20% -60% auto;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.18), transparent 70%);
-  pointer-events: none;
+  background: var(--tk-cocoa-deep);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 .tk-hero-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 2.75rem; padding: 0.625rem 1.5rem; border-radius: 9999px;
-  font-weight: 600; background: #fff; color: var(--tk-accent-deep);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-height: 2.75rem; padding: 0.625rem 1.5rem; border-radius: 0.75rem;
+  font-weight: 500; background: var(--tk-bg); color: var(--tk-text-primary);
+  transition: background-color 0.15s var(--tk-ease), transform 0.15s var(--tk-ease);
 }
-.tk-hero-btn:hover { transform: translateY(-1px) scale(1.02); }
-.tk-hero-btn:active { transform: scale(0.97); }
+.tk-hero-btn:hover { background: #fff; }
+.tk-hero-btn:active { transform: scale(0.98); }
+/* Routine-step dots: the one signature of the app. Filled means done. */
+.tk-steps { display: flex; align-items: center; gap: 0.375rem; }
+.tk-step { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: currentColor; opacity: 0.25; }
+.tk-step[data-done="true"] { opacity: 1; }
 .tk-section { display: flex; flex-direction: column; gap: 0.75rem; }
 .tk-section-title {
-  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--tk-text-muted);
+  font-size: 0.9375rem; line-height: 1.5rem; font-weight: 500;
+  color: var(--tk-text-primary);
 }
 .tk-rows > * { padding-block: 0.75rem; border-top: 1px solid var(--tk-border-solid); }
 .tk-rows > *:first-child { border-top: 0; padding-top: 0.25rem; }
@@ -773,3 +676,9 @@ h1, h2, h3, h4, h5, h6 {
   .tk-reveal { transition: none; }
   .tk-fade-in, .tk-page-in { animation: none; }
 }
+
+/* Keyboard focus: one visible ring everywhere. */
+:focus-visible { outline: 2px solid var(--tk-accent); outline-offset: 2px; }
+
+/* One icon stroke across the app (lucide icons set it as an attribute, this wins). */
+.lucide { stroke-width: 1.5; }

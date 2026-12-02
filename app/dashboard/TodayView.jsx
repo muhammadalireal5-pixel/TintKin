@@ -1,5 +1,6 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
@@ -17,49 +18,44 @@ import PageHeader from "@/app/components/ui/PageHeader";
 import StreakChip from "./StreakChip";
 import { scoreBand } from "./skin-summary";
 
-// Time-of-day greeting. Read via useSyncExternalStore so the server render
-// (and hydration) use the neutral fallback and the client swaps in the real
-// one without a mismatch.
-const noopSubscribe = () => () => {};
+// Today's date as the page eyebrow. Read via useSyncExternalStore so the server
+// render (and hydration) use a blank line of the same height and the client
+// swaps in the real date without a mismatch.
 
-function greetingNow() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning,";
-  if (h < 18) return "Good afternoon,";
-  return "Good evening,";
+function dateNow() {
+  return new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
 
 // Green / amber / red for a 0-100 metric, and for the skin-age gap. Full class
 // names so Tailwind can see them.
 const TONES = {
-  success: { text: "text-success", bar: "bg-success" },
-  warn: { text: "text-warn", bar: "bg-warn" },
-  danger: { text: "text-danger", bar: "bg-danger" },
-  muted: { text: "text-muted", bar: "bg-line" },
+  success: { text: "text-success" },
+  warn: { text: "text-warn" },
+  danger: { text: "text-danger" },
+  muted: { text: "text-muted" },
 };
-const metricTone = (v) => (typeof v !== "number" ? "muted" : v >= 80 ? "success" : v >= 60 ? "warn" : "danger");
 const yrs = (n) => `${n} ${n === 1 ? "yr" : "yrs"}`;
 
 function SinceChip({ mode, score, delta, startScore, weekScans }) {
-  const base = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap";
+  const base = "inline-flex items-center gap-1 text-sm font-medium tabular-nums whitespace-nowrap";
   if (mode === "week") {
-    return weekScans > 0 ? <span className={`${base} bg-line text-muted`}>{weekScans} {weekScans === 1 ? "scan" : "scans"} this week</span> : null;
+    return weekScans > 0 ? <span className={`${base} text-muted`}>{weekScans} {weekScans === 1 ? "scan" : "scans"} this week</span> : null;
   }
   if (typeof score !== "number") return null;
   if (typeof startScore === "number") {
     const d = score - startScore;
-    if (Math.abs(d) < 0.005) return <span className={`${base} bg-line text-muted`}>0 since start</span>;
+    if (Math.abs(d) < 0.005) return <span className={`${base} text-muted`}>0 since start</span>;
     return d > 0
-      ? <span className={`${base} bg-success-soft text-success`}><ArrowUp size={11} strokeWidth={3} />+{d.toFixed(2)} since start</span>
-      : <span className={`${base} bg-danger-soft text-danger`}><ArrowDown size={11} strokeWidth={3} />&minus;{Math.abs(d).toFixed(2)} since start</span>;
+      ? <span className={`${base} text-success`}><ArrowUp size={14} strokeWidth={1.5} />+{d.toFixed(2)} since start</span>
+      : <span className={`${base} text-danger`}><ArrowDown size={14} strokeWidth={1.5} />&minus;{Math.abs(d).toFixed(2)} since start</span>;
   }
   // No plan yet, so no starting point: compare with the last scan instead.
   if (typeof delta === "number" && delta !== 0) {
     const up = delta > 0;
     return (
-      <span className={`${base} ${up ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
-        {up ? <ArrowUp size={11} strokeWidth={3} /> : <ArrowDown size={11} strokeWidth={3} />}
-        {Number(Math.abs(delta).toFixed(2))} vs. last scan
+      <span className={`${base} ${up ? "text-success" : "text-danger"}`}>
+        {up ? <ArrowUp size={14} strokeWidth={1.5} /> : <ArrowDown size={14} strokeWidth={1.5} />}
+        {Number(Math.abs(delta).toFixed(2))} vs last scan
       </span>
     );
   }
@@ -74,10 +70,10 @@ function SkinAge({ skinAge, realAge }) {
   return (
     <div className="text-right min-w-0" aria-label={`Skin age ${skinAge}${hasActual ? `, actual age ${realAge}` : ""}`}>
       <p className="tk-eyebrow">Skin age</p>
-      <p className={`mt-1 text-[3rem] sm:text-[3.5rem] font-semibold leading-none tabular-nums ${TONES[tone].text}`}>{skinAge}</p>
+      <p className={`mt-1 text-[3rem] sm:text-[3.5rem] font-medium leading-none tabular-nums ${TONES[tone].text}`}>{skinAge}</p>
       {hasActual && (
         <p className="mt-2 text-xs text-muted whitespace-nowrap">
-          Actual {realAge} &middot; <span className={`font-semibold ${TONES[tone].text}`}>{gapText}</span>
+          Actual {realAge} &middot; <span className={`font-medium ${TONES[tone].text}`}>{gapText}</span>
         </p>
       )}
     </div>
@@ -85,14 +81,13 @@ function SkinAge({ skinAge, realAge }) {
 }
 
 function MetricRow({ m, value }) {
-  const tone = TONES[metricTone(value)];
   const has = typeof value === "number";
   const shown = has ? Math.round(value) : null;
   return (
     <Link
       href="/what-if"
       aria-label={`${m.fullLabel || m.label}: ${has ? shown : "not scanned yet"}. Open What-If`}
-      className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+      className="flex items-center gap-3 min-h-9 hover:opacity-80 transition-opacity"
     >
       <span className="w-20 shrink-0 text-sm text-muted">{m.label}</span>
       <span
@@ -103,9 +98,9 @@ function MetricRow({ m, value }) {
         aria-valuemax={100}
         aria-valuenow={has ? shown : undefined}
       >
-        {has && <span className={`block h-full rounded-full ${tone.bar} transition-all duration-500`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />}
+        {has && <span className="block h-full rounded-full bg-primary/60 transition-[width] duration-500" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />}
       </span>
-      <span className={`w-8 shrink-0 text-right text-sm font-semibold tabular-nums ${tone.text}`}>{has ? shown : "—"}</span>
+      <span className="w-8 shrink-0 text-right text-sm font-medium tabular-nums text-primary">{has ? shown : "—"}</span>
     </Link>
   );
 }
@@ -133,7 +128,7 @@ function SkinSection({ mode, setMode, score, delta, startScore, weekScans, skinA
       <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 items-start">
         <div className="min-w-0">
           <div className="flex items-baseline gap-1">
-            <span className="text-[3rem] sm:text-[3.5rem] font-semibold leading-none text-primary tabular-nums">
+            <span className="text-[3rem] sm:text-[3.5rem] font-medium leading-none text-primary tabular-nums">
               {has ? Math.round(score) : "—"}
             </span>
             <span className="text-sm text-muted">/100</span>
@@ -174,13 +169,13 @@ function ExploreRows({ reportReady, showLeaderboard }) {
       <div className="tk-rows">
         {items.map(({ href, label, sub, icon: Icon, dot }) => (
           <Link key={href} href={href} className="flex items-center gap-3 group">
-            <Icon size={18} className="text-accent shrink-0" aria-hidden="true" />
+            <Icon size={18} strokeWidth={1.5} className="text-muted shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-primary">{label}</span>
+              <span className="block text-sm font-medium text-primary">{label}</span>
               <span className="block text-xs text-muted truncate">{sub}</span>
             </span>
             {dot && <span className="w-2 h-2 rounded-full bg-accent" aria-label="New" />}
-            <ChevronRight size={16} className="text-muted shrink-0 group-hover:text-accent transition-colors" aria-hidden="true" />
+            <ChevronRight size={16} strokeWidth={1.5} className="text-muted shrink-0 group-hover:text-primary transition-colors" aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -197,7 +192,7 @@ function ExploreRows({ reportReady, showLeaderboard }) {
  */
 export default function TodayView({ data, radar, trophiesSlot = null, banner, hero, weekRow = null, mirror = null, checklist = null, scanInvite = null, focus = null, sinceStart, showLeaderboard = true }) {
   const [mode, setMode] = useState("today");
-  const greeting = useSyncExternalStore(noopSubscribe, greetingNow, () => "Hello,");
+  const today = useSyncExternalStore(noopSubscribe, dateNow, () => " ");
   const week = data.weekScore;
 
   const score = mode === "week" ? week.overall : data.score;
@@ -211,13 +206,13 @@ export default function TodayView({ data, radar, trophiesSlot = null, banner, he
       <div className="flex flex-col gap-4">
         <PageHeader
           className="!mb-0 items-center"
-          eyebrow={greeting}
-          title={<span className="block truncate">{data.firstName || "Welcome back"}</span>}
+          eyebrow={today}
+          title={<span className="block truncate">Today</span>}
           action={
             <div className="flex items-center gap-3">
               {!noScan && data.photoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={data.photoUrl} alt="Your latest scan" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full object-cover object-center border-2 border-paper shadow-[0_6px_16px_-6px_rgb(var(--tk-ink-rgb)/0.45)]" />
+                <img src={data.photoUrl} alt="Your latest scan" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full object-cover object-center border border-line" />
               )}
               <StreakChip align="right" streak={data.streak} longestStreak={data.longestStreak} weeklyGoal={data.weeklyGoal} trophiesSlot={trophiesSlot} />
             </div>

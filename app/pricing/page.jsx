@@ -123,7 +123,7 @@ export default async function PricingPage() {
                         {ALL_PREMIUM
                             ? "During the YouCam hackathon every account gets Pro for free. No card needed: just sign up and start."
                             : demo
-                            ? "Select the plan that fits your skin goals. Early access preview — all tiers are unlocked for testing!"
+                            ? "Select the plan that fits your skin goals. Early access preview — all tiers are unlocked for testing."
                             : "Select the plan that fits your skin goals. Standard and Pro are paid plans and will take you to checkout."}
                     </p>
                 </div>
@@ -138,7 +138,7 @@ export default async function PricingPage() {
             </div>
 
             <Suspense fallback={null}>
-                <PricingClient demoMode={demo} />
+                <PricingClient />
             </Suspense>
         </div>
     );

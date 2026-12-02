@@ -11,7 +11,7 @@ export default function PlanBuilder({ compact = false }) {
   return (
     <section className={`tk-hero ${compact ? "p-5" : "p-6 sm:p-8"}`} aria-label="Your plan">
       <div className="relative z-10 max-w-lg">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/80">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80">
           <Sparkles size={14} aria-hidden="true" /> Your plan
         </span>
         <h2 className="text-2xl sm:text-3xl font-semibold mt-2 leading-snug">Build your plan first</h2>

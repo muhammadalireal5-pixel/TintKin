@@ -31,7 +31,7 @@ export class ComponentErrorFallback extends React.Component {
           <p className="text-xs text-muted max-w-[200px] mb-4">
             Something went wrong while loading this component.
           </p>
-          <button 
+          <button
             onClick={() => this.setState({ hasError: false, error: null })}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-danger-soft text-danger text-xs font-medium hover:bg-danger/15 transition-colors"
           >

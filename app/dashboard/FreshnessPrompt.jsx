@@ -1,5 +1,6 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Check, HeartPulse } from "lucide-react";
@@ -20,8 +21,6 @@ const TITLES = {
   weekly: { title: "Quick check-in", sub: "Ten seconds. Still right, or has anything changed?" },
   quarterly: { title: "Time to refresh your answers", sub: "A few months have passed. Confirm or change them so your plan stays accurate." },
 };
-
-const noopSubscribe = () => () => {};
 
 function snoozed() {
   try {

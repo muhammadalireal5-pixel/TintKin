@@ -21,8 +21,6 @@ export default function LocationPrompt({ user }) {
   const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
 
-
-
   const handleDismiss = () => {
     setShow(false);
     try {
@@ -66,7 +64,7 @@ export default function LocationPrompt({ user }) {
     e.preventDefault();
     if (!city.trim()) return;
     setLoading(true);
-    
+
     try {
       const res = await saveLocation({ city });
       if (res?.success) {
@@ -89,8 +87,8 @@ export default function LocationPrompt({ user }) {
 
   return (
     <div className="p-4 sm:p-5 bg-accent-soft border border-accent/20 rounded-[1.25rem] relative tk-anim-1">
-      <button 
-        onClick={handleDismiss} 
+      <button
+        onClick={handleDismiss}
         className="absolute top-3.5 right-3.5 w-7 h-7 flex items-center justify-center rounded-full text-muted hover:text-primary hover:bg-surface transition-colors cursor-pointer"
         aria-label="Dismiss location banner"
       >

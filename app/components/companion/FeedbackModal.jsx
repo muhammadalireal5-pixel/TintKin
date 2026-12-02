@@ -96,7 +96,7 @@ export default function FeedbackModal() {
           <span className="tk-icon-circle w-14 h-14 mx-auto bg-success-soft text-success">
             <Check size={26} />
           </span>
-          <h2 className="mt-4 text-xl font-semibold text-primary">Thank you!</h2>
+          <h2 className="mt-4 text-xl font-medium text-primary">Thank you</h2>
           <p className="mt-1 text-sm text-muted">Kin delivered it to the team. We read every message.</p>
         </div>
       ) : (

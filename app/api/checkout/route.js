@@ -1,3 +1,4 @@
+import { PAYMENTS_ENABLED } from "@/lib/constants/payments";
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { createCheckouts } from "@polar-sh/sdk/2026-10/services/checkouts";
@@ -10,6 +11,10 @@ import { getPolarClient } from "@/lib/utils/polar";
 // of calling Polar directly, so we can attach the signed-in user before
 // handing off to Polar's checkout.
 export async function GET(request) {
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: "Demo feature: payments are turned off." }, { status: 403 });
+  }
+
   const tier = request.nextUrl.searchParams.get("tier");
   const productId = ACTIVE_SUBSCRIPTION_TIERS.includes(tier) ? TIER_PRODUCT_IDS[tier] : null;
 

@@ -1,9 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
-import { getAuthenticatedUser, findSessionUser, SESSION_EXPIRED_PATH } from "@/app/lib/auth-server";
-import { connectDb, ProductCheck, User } from "./mongoose";
+import { requireSessionUser } from "@/app/lib/auth-server";
+import { ProductCheck, User } from "./mongoose";
 import { checkRateLimit } from "./rate-limit";
 import { findActivePlan } from "./plan";
 import { readIngredientLabel } from "./qwen";
@@ -13,21 +12,12 @@ import { suggestIngredients, isLikeable, LIKED_MAX } from "@/lib/plan/ingredient
 import { toPlainUser } from "@/lib/plan/engine";
 import { getTierProductCheckLimit, getTierShelfAuditDetail } from "@/lib/constants/quotas";
 import { effectiveTier } from "./feature-flags";
-import { ONBOARDING_PATH } from "@/lib/journey";
 import { getLocalMonthStart, normalizeTimezone } from "@/lib/utils/date";
 
 const MAX_IMAGE_CHARS = 3_000_000;
 const MIN_INGREDIENTS = 3;
 
-async function getUser() {
-  await connectDb();
-  const decoded = await getAuthenticatedUser().catch(() => null);
-  if (!decoded) redirect("/sign-in");
-  const user = await findSessionUser(decoded);
-  if (!user) redirect(SESSION_EXPIRED_PATH);
-  if (!user.onboardingComplete) redirect(ONBOARDING_PATH);
-  return user;
-}
+const getUser = () => requireSessionUser({ onboarded: true });
 
 async function usage(user) {
   const limit = getTierProductCheckLimit(effectiveTier(user));

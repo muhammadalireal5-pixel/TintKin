@@ -1,13 +1,13 @@
 "use client";
 
+import { noopSubscribe } from "@/app/lib/noop-subscribe";
 import { useEffect, useSyncExternalStore, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m as motion, useDragControls, useReducedMotion } from "framer-motion";
 
-const emptySubscribe = () => () => {};
 function useMounted() {
   return useSyncExternalStore(
-    emptySubscribe,
+    noopSubscribe,
     () => true,
     () => false
   );
@@ -45,7 +45,7 @@ function unlockScroll() {
 }
 
 // Solid, warm surface that matches the app's cards instead of frosted glass.
-const SURFACE = "bg-paper text-primary border border-line shadow-[0_24px_64px_-16px_rgba(74,42,31,0.35)]";
+const SURFACE = "bg-paper text-primary border border-line shadow-[0_24px_64px_-16px_rgb(var(--tk-ink-rgb)/0.3)]";
 
 const SIZES = {
   sm: "sm:max-w-sm",

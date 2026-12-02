@@ -7,7 +7,7 @@ export default function PageHeader({ eyebrow, title, subtitle, action, className
     <div className={`flex items-start justify-between gap-4 mb-5 sm:mb-7 ${className}`}>
       <div className="min-w-0">
         {eyebrow && <p className="text-sm text-muted mb-0.5">{eyebrow}</p>}
-        <h1 className="text-[1.75rem] sm:text-4xl font-semibold text-primary leading-tight">{title}</h1>
+        <h1 className="text-[1.75rem] sm:text-4xl font-medium text-primary leading-[1.15]">{title}</h1>
         {subtitle && <p className="text-sm sm:text-base text-muted mt-1.5 max-w-xl">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

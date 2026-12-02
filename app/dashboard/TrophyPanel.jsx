@@ -31,7 +31,7 @@ export default function TrophyPanel({ trophies }) {
                 aria-valuemax={100}
                 aria-valuenow={trophies.next.percent}
               >
-                <span className="block h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${trophies.next.percent}%` }} />
+                <span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${trophies.next.percent}%` }} />
               </span>
               <p className="mt-1.5 text-xs text-muted leading-snug">{trophies.next.description}</p>
             </div>

@@ -38,7 +38,7 @@ function SignInForm() {
       : noticeParam === "session_expired"
       ? "Your session has ended. Please sign in again."
       : noticeParam === "email_verified"
-      ? "Email confirmed! Please sign in."
+      ? "Email confirmed. Please sign in."
       : noticeParam === "email_verify_failed"
       ? "That confirmation link is invalid or has expired. Please sign in and request a new one from your account settings."
       : "");
@@ -134,7 +134,7 @@ function SignInForm() {
 
   return (
     <AuthLayout
-      title={isResetMode ? "Reset Password" : "Welcome back"}
+      title={isResetMode ? "Reset password" : "Sign in"}
       subtitle={
         isResetMode
           ? "Enter your email and we'll send you a link to reset your password"
@@ -233,7 +233,7 @@ function SignInForm() {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-line" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
+              <div className="relative flex justify-center text-xs ">
                 <span className="bg-surface px-2 text-muted">Or continue with email</span>
               </div>
             </div>

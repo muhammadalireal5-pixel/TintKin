@@ -38,7 +38,7 @@ export default function PlanHeader({ plan }) {
           const fill = Math.max(0, Math.min(100, ((plan.day - p.startDay + 1) / span) * 100));
           return (
             <span key={p.key} title={`${p.name}: days ${p.startDay}-${p.endDay}`} className="block h-1.5 rounded-full bg-line overflow-hidden">
-              <span className="block h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${fill}%` }} />
+              <span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${fill}%` }} />
             </span>
           );
         })}

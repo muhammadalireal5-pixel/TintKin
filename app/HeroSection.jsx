@@ -56,10 +56,10 @@ export function HeroSection() {
       <section className="tk-page relative overflow-hidden">
         <div className="tk-container grid lg:grid-cols-2 items-center gap-10 lg:gap-14 py-10 sm:py-14 lg:py-20">
           <div className="text-center lg:text-left">
-            <p className="tk-anim-1 tk-chip mb-5 mx-auto lg:mx-0 w-fit">Your daily skin coach</p>
+            <p className="tk-anim-1 text-sm font-medium text-accent-deep mb-4">Your daily skin coach</p>
 
-            <h1 className="tk-anim-2 text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight text-primary mb-4 lg:mb-6">
-              Your skin has a goal. We have the <span className="text-accent">game plan</span>.
+            <h1 className="tk-anim-2 text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.08] tracking-[-0.03em] text-primary mb-4 lg:mb-6">
+              Your skin has a goal. We have the <span className="text-accent-deep">game plan</span>
             </h1>
 
             <p className="tk-anim-3 text-base sm:text-lg text-muted leading-relaxed max-w-xl mb-8 mx-auto lg:mx-0">
@@ -85,14 +85,14 @@ export function HeroSection() {
       <section className="tk-container py-12 sm:py-20" aria-labelledby="features-title">
         <div className="grid lg:grid-cols-[1.1fr_1fr] items-center gap-12 lg:gap-16">
           <div>
-            <h2 id="features-title" className="text-3xl sm:text-4xl font-semibold tracking-tight text-primary mb-3">A coach that adapts, not just a score</h2>
+            <h2 id="features-title" className="text-3xl sm:text-4xl font-medium tracking-tight text-primary mb-3">A coach that adapts, not just a score</h2>
             <p className="text-muted leading-relaxed max-w-xl">It starts gently, steps up when your skin is ready, and backs off the moment it says so.</p>
             <div className="mt-8 space-y-7 max-w-xl">
               {LEAD.map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="flex gap-4">
                   <span className="tk-icon-circle w-11 h-11 shrink-0"><Icon className="w-5 h-5" aria-hidden="true" /></span>
                   <div>
-                    <h3 className="text-lg font-semibold text-primary">{title}</h3>
+                    <h3 className="text-lg font-medium text-primary">{title}</h3>
                     <p className="text-sm text-muted leading-relaxed mt-1">{desc}</p>
                   </div>
                 </div>
@@ -107,8 +107,8 @@ export function HeroSection() {
           <ul className="tk-rows">
             {MORE.map(({ icon: Icon, title, desc }) => (
               <li key={title} className="flex items-start gap-3.5">
-                <Icon className="w-5 h-5 mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                <p className="text-sm text-muted leading-relaxed"><strong className="text-primary font-semibold">{title}.</strong> {desc}</p>
+                <Icon className="w-5 h-5 mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+                <p className="text-sm text-muted leading-relaxed"><strong className="text-primary font-medium">{title}.</strong> {desc}</p>
               </li>
             ))}
           </ul>
@@ -118,12 +118,12 @@ export function HeroSection() {
       {/* How it works */}
       <section className="bg-blush/60 border-y border-line" aria-labelledby="how-title">
         <div className="tk-container py-12 sm:py-16">
-          <h2 id="how-title" className="text-3xl sm:text-4xl font-semibold tracking-tight text-primary mb-8 sm:mb-10">How it works</h2>
+          <h2 id="how-title" className="text-3xl sm:text-4xl font-medium tracking-tight text-primary mb-8 sm:mb-10">How it works</h2>
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
             {STEPS.map((s) => (
-              <li key={s.n} className="border-t-2 border-accent/40 pt-3">
-                <span className="text-4xl font-semibold text-accent/60 tabular-nums">{s.n}</span>
-                <h3 className="text-lg font-semibold text-primary mt-1">{s.title}</h3>
+              <li key={s.n} className="border-t border-line pt-4">
+                <span className="text-sm text-muted tabular-nums">Step {s.n}</span>
+                <h3 className="text-lg font-medium text-primary mt-1">{s.title}</h3>
                 <p className="text-sm text-muted leading-relaxed mt-1">{s.desc}</p>
               </li>
             ))}
@@ -136,13 +136,13 @@ export function HeroSection() {
       {/* Final call */}
       <section className="tk-container py-12 sm:py-16">
         <div className="tk-hero p-8 sm:p-12 text-center">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Start coaching your skin</h2>
+          <h2 className="text-3xl sm:text-4xl font-medium tracking-tight mb-3">Start coaching your skin</h2>
           <p className="text-white/90 max-w-xl mx-auto mb-7 leading-relaxed">
             Free includes your adaptive plan, guided daily sessions, 2 scans and 3 product checks a month. Upgrade from $8 a month for more. Cancel anytime.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
             <Link href={startHref} className="tk-hero-btn w-full sm:w-auto px-8 text-base">Build my free plan</Link>
-            <Link href="/pricing" className="text-sm font-semibold text-white underline underline-offset-4 py-2">See pricing</Link>
+            <Link href="/pricing" className="text-sm font-medium text-white underline underline-offset-4 py-2">See pricing</Link>
           </div>
         </div>
       </section>
@@ -171,15 +171,7 @@ function HeroArt() {
           <path d="M104 186 H128 M192 186 H216 M118 206 H136 M184 206 H202" className="stroke-paper" strokeWidth="2" strokeLinecap="round" opacity="0.45" />
         </svg>
 
-        {[
-          { pos: "left-1 top-10", d: "0.2s", size: "w-11 h-11 text-xl" },
-          { pos: "right-2 top-20", d: "0.6s", size: "w-9 h-9 text-lg" },
-          { pos: "left-8 bottom-24", d: "1s", size: "w-8 h-8 text-base" },
-        ].map((q) => (
-          <span key={q.pos} className={`tk-float absolute ${q.pos} ${q.size} rounded-full bg-paper border border-line shadow-sm flex items-center justify-center font-semibold text-accent`} style={{ "--d": q.d }}>?</span>
-        ))}
-
-        <div className="tk-float absolute right-0 bottom-6 w-44 rounded-2xl bg-paper border border-line shadow-md p-3 flex items-center gap-2.5" style={{ "--d": "0.4s" }}>
+        <div className="tk-float absolute right-0 bottom-6 w-44 rounded-xl bg-paper border border-line shadow-[0_8px_24px_-12px_rgb(var(--tk-ink-rgb)/0.25)] p-3 flex items-center gap-2.5" style={{ "--d": "0.4s" }}>
           <span className="w-6 h-6 shrink-0 rounded-md border-2 border-accent flex items-center justify-center">
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" className="stroke-accent tk-draw" />
@@ -187,7 +179,7 @@ function HeroArt() {
           </span>
           <span className="leading-tight">
             <span className="block text-[11px] text-muted">Your goal</span>
-            <span className="block text-sm font-semibold text-primary">Clearer skin</span>
+            <span className="block text-sm font-medium text-primary">Clearer skin</span>
           </span>
         </div>
       </div>
@@ -199,16 +191,16 @@ function HeroArt() {
 function PhonePreview() {
   return (
     <div className="tk-anim-5 flex justify-center" aria-hidden="true">
-      <div className="w-full max-w-[300px] sm:max-w-[330px] rounded-[2.5rem] border-[6px] border-cocoa bg-base p-4 shadow-[0_30px_60px_-20px_rgb(var(--tk-ink-rgb)/0.45)]">
+      <div className="w-full max-w-[300px] sm:max-w-[330px] rounded-[2.5rem] border-[6px] border-cocoa bg-base p-4 shadow-[0_24px_48px_-24px_rgb(var(--tk-ink-rgb)/0.3)]">
         <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-cocoa/20" />
-        <p className="text-xs text-muted">Good morning,</p>
-        <p className="text-xl font-semibold text-primary mb-3">Your skin coach</p>
+        <p className="text-xs text-muted">Friday 12 June</p>
+        <p className="text-xl font-medium text-primary mb-3">Today</p>
 
         <div className="tk-card p-3 mb-3 flex items-center gap-2.5">
           <span className="w-7 h-7 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0"><ShieldCheck className="w-3.5 h-3.5" /></span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-primary leading-tight">Ready for your full routine</p>
-            <p className="text-[9px] text-muted leading-tight">Retinoid · 2 nights a week</p>
+            <p className="text-[11px] font-medium text-primary leading-tight">Ready for your full routine</p>
+            <p className="text-[11px] text-muted leading-tight">Retinoid · 2 nights a week</p>
           </div>
         </div>
 
@@ -224,8 +216,8 @@ function PhonePreview() {
             {FOCUS.map((f) => (
               <li key={f.label}>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-semibold text-primary">{f.label}</span>
-                  <span className="text-[10px] text-muted">{f.from} &rarr; <strong className="text-primary">{f.now}</strong> &middot; aim {f.aim}</span>
+                  <span className="text-xs font-medium text-primary">{f.label}</span>
+                  <span className="text-[11px] text-muted">{f.from} &rarr; <strong className="text-primary">{f.now}</strong> &middot; aim {f.aim}</span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-line overflow-hidden">
                   <div className="h-full rounded-full bg-accent" style={{ width: `${f.pct}%` }} />
@@ -236,8 +228,8 @@ function PhonePreview() {
         </div>
 
         <div className="flex items-center justify-between mb-2">
-          <p className="text-sm font-semibold text-primary">Today&rsquo;s sessions</p>
-          <p className="tk-text-micro text-muted">2 of 6 completed</p>
+          <p className="text-sm font-medium text-primary">Today&rsquo;s sessions</p>
+          <span className="tk-steps text-accent" role="img" aria-label="2 of 6 completed">{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="tk-step" data-done={i < 2} />)}</span>
         </div>
         <div className="grid grid-cols-4 gap-1.5">
           {PLAN.map(({ label, icon: Icon }, i) => (
@@ -248,7 +240,7 @@ function PhonePreview() {
                 </span>
               )}
               <Icon className="w-4 h-4 text-accent" />
-              <span className="text-[8px] leading-tight text-primary">{label}</span>
+              <span className="text-[11px] leading-tight text-primary">{label}</span>
             </div>
           ))}
         </div>

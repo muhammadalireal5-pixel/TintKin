@@ -3,20 +3,12 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { zipSync, strToU8 } from "fflate";
-import { Resend } from "resend";
 import { getAuthenticatedUser } from "@/app/lib/auth-server";
 import { connectDb, User, Selfie, Lifestyle, Simulation, RoutineLog, Feedback, ProductCheck, Plan, Report, JournalEntry } from "./mongoose";
 import { signCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { decryptField } from "@/lib/utils/field-crypto";
 import { checkRateLimit, RATE_LIMIT_CONFIGS } from "./rate-limit";
-
-let resendClient = null;
-function getResendClient() {
-  if (!resendClient && process.env.RESEND_API_KEY) {
-    resendClient = new Resend(process.env.RESEND_API_KEY);
-  }
-  return resendClient;
-}
+import { getResendClient } from "./email";
 
 // Resend caps a whole message around 40MB; base64 inflates the raw ZIP by
 // ~33%, so this is a conservative ceiling on the *decoded* archive size.
@@ -25,7 +17,7 @@ const MAX_EMAILABLE_EXPORT_BYTES = 20 * 1024 * 1024;
 /**
  * Exports all personal data and images for the authenticated user
  * in accordance with GDPR Art. 15 (Right of Access) & Art. 20 (Data Portability).
- * 
+ *
  * Bundles profile data, wellness metrics, routine logs, simulation models,
  * and downloaded image copies into an in-memory ZIP archive.
  */

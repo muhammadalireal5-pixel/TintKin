@@ -15,17 +15,17 @@ export default function OnboardingError({ error, reset }) {
         <div className="tk-icon-circle w-20 h-20 bg-danger-soft text-danger mb-8 tk-anim-2 tk-anim-float">
           <AlertCircle className="w-10 h-10" />
         </div>
-        
+
         <h1 className="text-3xl md:text-4xl font-semibold text-primary mb-4 tk-anim-3">
           Setup Interrupted
         </h1>
-        
+
         <p className="text-muted leading-relaxed mb-8 tk-anim-4">
           Something went wrong while setting up your profile. Your progress may not have been saved.
         </p>
-        
-        <button 
-          onClick={() => reset()} 
+
+        <button
+          onClick={() => reset()}
           className="tk-pill-btn tk-btn-primary w-full gap-2 tk-anim-5"
         >
           <RotateCcw className="w-4 h-4" /> Try Again

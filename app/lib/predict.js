@@ -39,7 +39,7 @@ function linearRegression(points){
     const n = points.length
     if (n<2) return null
     let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-    
+
     for (const[x,y] of points){
         sumX += x; sumY += y; sumXY += x * y; sumXX += x * x;
     }
@@ -53,7 +53,7 @@ function computeBlendedVelocity(selfieHistory = [], concern){
     const valid = selfieHistory.filter( s=> s?.takenAt && !isLowConfidence(s) && typeof s?.scores?.[concern] ==="number").sort((a,b)=> new Date(a.takenAt) - new Date(b.takenAt) )
 
     if (valid.length < 2) return { value: BASE_VELOCITY[concern] ?? -1, source: "baseline" };
-    
+
     const t0 = new Date(valid[0].takenAt).getTime()
     const points = valid.map(
         s=>[
@@ -135,7 +135,7 @@ function getMultiplier(lifestyle = {}, interventions = []) {
         }
         typeStr = item.type; // Fallback to type matching
       }
-      
+
       if (typeStr === "retinol" || typeStr === "Serum") m *= MULTIPLIERS.retinol;
       else if (typeStr === "daily_spf" || typeStr === "Sunscreen") m *= 0.60;
       else if (typeStr === "exfoliant" || typeStr === "Exfoliant") m *= 0.70;

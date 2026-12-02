@@ -56,7 +56,7 @@ function ReportSheet({ report, userName, sheetRef }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-clean.png" alt="TintKin" style={{ height: 36, width: "auto" }} />
         <div style={{ textAlign: "right", fontSize: 12, color: "#5B6D7F" }}>
-          <div style={{ fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", fontSize: 10 }}>{report.type === "checkin" ? "Check-in Report" : "Weekly Skin Report"}</div>
+          <div style={{ fontWeight: 600, letterSpacing: 0, textTransform: "", fontSize: 10 }}>{report.type === "checkin" ? "Check-in report" : "Weekly skin report"}</div>
           <div style={{ marginTop: 4 }}>{formatDate(report.date)}</div>
         </div>
       </div>
@@ -73,7 +73,7 @@ function ReportSheet({ report, userName, sheetRef }) {
           { label: "Trend", value: trendText, suffix: report.trendValue ? ` (${report.trend === "declining" ? "−" : "+"}${report.trendValue})` : "" },
         ].map((stat) => (
           <div key={stat.label} style={{ background: "#FFFFFF", border: "1px solid rgba(44,62,80,0.08)", borderRadius: 16, padding: "18px 20px" }}>
-            <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8E9BAA" }}>{stat.label}</div>
+            <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: 0, textTransform: "", color: "#8E9BAA" }}>{stat.label}</div>
             <div style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>
               {stat.value}
               <span style={{ fontSize: 13, fontWeight: 500, color: "#8E9BAA" }}>{stat.suffix}</span>
@@ -86,7 +86,7 @@ function ReportSheet({ report, userName, sheetRef }) {
 
       {metrics.length > 0 && (
         <div style={{ marginBottom: 32 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: "#8A9A5B", marginBottom: 14 }}>Your strongest areas</div>
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0, textTransform: "", color: "#8A9A5B", marginBottom: 14 }}>Your strongest areas</div>
           {metrics.map((m) => (
             <div key={m.name} style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 500, marginBottom: 6 }}>
@@ -103,7 +103,7 @@ function ReportSheet({ report, userName, sheetRef }) {
 
       {report.compliments.length > 0 && (
         <div style={{ background: "#E6E6FA", borderRadius: 20, padding: "22px 24px", marginBottom: 32 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: "#5B6D7F", marginBottom: 10 }}>A note for you</div>
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0, textTransform: "", color: "#5B6D7F", marginBottom: 10 }}>A note for you</div>
           {report.compliments.map((c, i) => (
             <p key={i} style={{ fontSize: 15, lineHeight: 1.6, margin: i ? "8px 0 0" : 0, fontStyle: "italic" }}>“{c}”</p>
           ))}
@@ -236,11 +236,11 @@ export default function ReportCard({ report, userName }) {
     <article className="tk-card p-5 sm:p-6 flex flex-col gap-5 md:flex-row md:items-start">
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className={`tk-chip uppercase tracking-wider ${report.type === "weekly" || report.type === "checkin" ? "tk-chip-success" : ""}`}>
+          <span className={`tk-chip ${report.type === "weekly" || report.type === "checkin" ? "tk-chip-success" : ""}`}>
             {report.type === "checkin" ? "check-in" : report.type} report
           </span>
           {report.aiGenerated && (
-            <span className="tk-chip uppercase tracking-wider inline-flex items-center gap-1">
+            <span className="tk-chip inline-flex items-center gap-1">
               <Sparkles size={10} /> AI
             </span>
           )}

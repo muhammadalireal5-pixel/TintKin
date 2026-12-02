@@ -33,6 +33,6 @@ export default async function OnboardingLayout({ children }) {
         const plan = await findActivePlan(user._id).catch(() => null);
         redirect(routeForStage(journeyStage({ onboardingComplete: true, hasPlan: Boolean(plan) })));
     }
-    
+
     return <>{children}</>;
 }

@@ -35,11 +35,6 @@ Thumbs.db
 # Markdown files (except README)
 *.md
 !README.md
-!readme.md
-!AUDIT.md
-!docs/*.md
-!**/README.md
-!**/readme.md
 .vercel
 .env*
 

@@ -8,7 +8,7 @@ const MAX_UPLOAD_EDGE = 2048;
 /**
  * ImageCropper Component
  * Allows users to manually frame their face within an adjustable bounding box.
- * 
+ *
  * @param {Object} props
  * @param {string} props.imageSrc - URL of image to crop
  * @param {File} props.originalFile - Original File object
@@ -240,7 +240,7 @@ export default function ImageCropper({ imageSrc, originalFile, onCropComplete, o
     <div className="flex flex-col items-center w-full max-w-md mx-auto">
       {/* Instructional header */}
       <div className="text-center mb-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1 flex items-center justify-center gap-1.5">
+        <p className="text-xs font-semibold text-accent mb-1 flex items-center justify-center gap-1.5">
           <Move size={13} /> Frame Your Face
         </p>
         <p className="text-xs text-muted">
@@ -292,7 +292,7 @@ export default function ImageCropper({ imageSrc, originalFile, onCropComplete, o
               {/* 4 Corner Resize Handles */}
               <div
                 onPointerDown={(e) => startDrag(e, "nw")}
-                className="absolute -top-3 -left-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nwse-resize z-20 flex items-center justify-center touch-none hover:scale-110 active:scale-95 transition-transform"
+                className="absolute -top-3 -left-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nwse-resize z-20 flex items-center justify-center touch-none active:scale-95 transition-transform"
                 title="Resize top-left"
               >
                 <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -300,7 +300,7 @@ export default function ImageCropper({ imageSrc, originalFile, onCropComplete, o
 
               <div
                 onPointerDown={(e) => startDrag(e, "ne")}
-                className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nesw-resize z-20 flex items-center justify-center touch-none hover:scale-110 active:scale-95 transition-transform"
+                className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nesw-resize z-20 flex items-center justify-center touch-none active:scale-95 transition-transform"
                 title="Resize top-right"
               >
                 <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -308,7 +308,7 @@ export default function ImageCropper({ imageSrc, originalFile, onCropComplete, o
 
               <div
                 onPointerDown={(e) => startDrag(e, "sw")}
-                className="absolute -bottom-3 -left-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nesw-resize z-20 flex items-center justify-center touch-none hover:scale-110 active:scale-95 transition-transform"
+                className="absolute -bottom-3 -left-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nesw-resize z-20 flex items-center justify-center touch-none active:scale-95 transition-transform"
                 title="Resize bottom-left"
               >
                 <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -316,7 +316,7 @@ export default function ImageCropper({ imageSrc, originalFile, onCropComplete, o
 
               <div
                 onPointerDown={(e) => startDrag(e, "se")}
-                className="absolute -bottom-3 -right-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nwse-resize z-20 flex items-center justify-center touch-none hover:scale-110 active:scale-95 transition-transform"
+                className="absolute -bottom-3 -right-3 w-6 h-6 rounded-full bg-white shadow-lg border-2 border-accent cursor-nwse-resize z-20 flex items-center justify-center touch-none active:scale-95 transition-transform"
                 title="Resize bottom-right"
               >
                 <div className="w-1.5 h-1.5 rounded-full bg-accent" />

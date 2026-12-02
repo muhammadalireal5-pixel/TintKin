@@ -6,7 +6,7 @@ import { updateUserTier } from "@/app/lib/actions";
 import { Check, Minus, Sparkles, Loader2 } from "lucide-react";
 import SegmentedTabs from "@/app/components/ui/SegmentedTabs";
 import { useToast } from "@/app/components/ToastProvider";
-import { usePwaInstall } from "@/app/context/PwaContext";
+import { DEMO_FEATURE_TOAST } from "@/lib/constants/payments";
 import { TIERS } from "@/lib/constants/tiers";
 
 const PLANS = [
@@ -66,11 +66,10 @@ function CompareCell({ value }) {
     return <span className="text-sm font-semibold text-primary">{value}</span>;
 }
 
-export default function PricingClient({ demoMode = false }) {
+export default function PricingClient() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { showToast } = useToast();
-    const { isInstalled } = usePwaInstall();
     const [loading, setLoading] = useState(false);
     const [activeTab, setActiveTab] = useState(TIERS.STANDARD); // selected plan (also drives the phone tab view)
 
@@ -82,26 +81,9 @@ export default function PricingClient({ demoMode = false }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const goToCheckout = (tier) => {
-        const url = `/api/checkout?tier=${tier}`;
-        // An installed Android PWA's standalone window can fail to follow
-        // the eventual redirect out to Polar's checkout domain cleanly —
-        // open it in the regular browser instead of navigating the app's
-        // own window away. Same-tab navigation is unaffected everywhere else.
-        if (isInstalled) {
-            window.open(url, "_blank", "noopener,noreferrer");
-            // Unlike the same-window case, this tab never navigates away —
-            // clear the loading overlay instead of leaving it stuck.
-            setLoading(false);
-        } else {
-            window.location.assign(url);
-        }
-    };
-
     const handleSelectPlan = async (tier) => {
-        if (tier !== TIERS.FREE && !demoMode) {
-            setLoading(true);
-            goToCheckout(tier);
+        if (tier !== TIERS.FREE) {
+            showToast(DEMO_FEATURE_TOAST);
             return;
         }
 
@@ -138,7 +120,7 @@ export default function PricingClient({ demoMode = false }) {
                         <div
                             key={plan.tier}
                             onClick={() => setActiveTab(plan.tier)}
-                            className={`tk-card relative p-5 sm:p-6 flex-col transition-all border-2 ${
+                            className={`tk-card relative p-5 sm:p-6 flex-col transition-colors border-2 ${
                                 selected ? "border-accent bg-accent-soft/50" : "border-transparent"
                             } ${selected ? "flex" : "hidden md:flex"}`}
                         >
@@ -182,7 +164,7 @@ export default function PricingClient({ demoMode = false }) {
                     <table className="w-full min-w-[30rem] text-left border-collapse">
                         <thead>
                             <tr>
-                                <th scope="col" className="sticky top-0 z-10 bg-surface p-4 text-xs font-semibold uppercase tracking-wider text-muted border-b border-line">Features</th>
+                                <th scope="col" className="sticky top-0 z-10 bg-surface p-4 text-xs font-semibold text-muted border-b border-line">Features</th>
                                 {PLANS.map((p) => (
                                     <th key={p.tier} scope="col" className="sticky top-0 z-10 bg-surface p-4 text-center text-sm font-semibold text-primary border-b border-line">
                                         {p.name}

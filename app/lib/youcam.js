@@ -6,7 +6,6 @@ import { YOUCAM_DST_ACTIONS } from "@/lib/constants/metrics";
 const BASE = "https://yce-api-01.makeupar.com";
 const KEY = process.env.YOUCAM_API_KEY;
 
-
 function formatYouCamError(errStr) {
   if (typeof errStr !== "string") errStr = JSON.stringify(errStr);
   if (errStr.includes("error_src_face_too_small")) {
@@ -208,7 +207,7 @@ export async function extractScoreInfo(data) {
     );
 
     if (!scoreEntryName) {
-      throw new Error("Failed to get scores, please try again soon!");
+      throw new Error("Failed to get scores, please try again soon.");
     }
 
     const scoreJson = JSON.parse(strFromU8(unzipped[scoreEntryName]));
@@ -243,9 +242,9 @@ export async function analyzeSkin(imageUrl, { deadline = Date.now() + youcamTimi
     try {
       const response = await youcamFetch(`${BASE}/s2s/v2.0/task/skin-analysis`, {
         method: "POST",
-        headers: { 
-          Authorization: `Bearer ${KEY}`, 
-          "Content-Type": "application/json" 
+        headers: {
+          Authorization: `Bearer ${KEY}`,
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           src_file_url: candidateUrl,
@@ -317,9 +316,9 @@ export async function simulateSkin(imageUrl, intensities = {}, { deadline = Date
     try {
       const response = await youcamFetch(`${BASE}/s2s/v2.0/task/skin-simulation`, {
         method: "POST",
-        headers: { 
-          Authorization: `Bearer ${KEY}`, 
-          "Content-Type": "application/json" 
+        headers: {
+          Authorization: `Bearer ${KEY}`,
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           src_file_url: candidateUrl,
@@ -357,7 +356,7 @@ export async function simulateSkin(imageUrl, intensities = {}, { deadline = Date
         tags: { scope: "simulate-skin-exhausted" },
         extra: { candidatesTried: i + 1, totalCandidates: candidates.length, youcamError: describeYouCamError(err) },
       });
-      throw new Error("Something went wrong, try again later!");
+      throw new Error("Something went wrong, try again later.");
     }
   }
 
